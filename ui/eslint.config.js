@@ -26,7 +26,9 @@ export default ts.config(
     },
   },
   {
-    files: ['**/*.svelte'],
+    // `.svelte.ts` / `.svelte.js` rune modules are picked up by eslint-plugin-svelte's configs,
+    // which hand them to svelte-eslint-parser; give the TypeScript ones the TS parser too.
+    files: ['**/*.svelte', '**/*.svelte.ts'],
     languageOptions: {
       parserOptions: { parser: ts.parser },
     },

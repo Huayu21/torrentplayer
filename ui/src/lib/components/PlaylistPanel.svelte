@@ -18,6 +18,7 @@
     type QueueItem,
     type SortKey,
   } from '../queue';
+  import { t } from '../i18n.svelte';
   import QueueList from './QueueList.svelte';
 
   interface Props {
@@ -139,13 +140,15 @@
 </script>
 
 {#if collapsed}
-  <aside class="strip" aria-label="Queue">
+  <aside class="strip" aria-label={t('Queue')}>
     <button
       type="button"
       class="toggle"
       aria-expanded="false"
-      aria-label={`Show the queue${upcoming > 0 ? `, ${String(upcoming)} to play` : ''}`}
-      title="Show the queue (Q)"
+      aria-label={upcoming > 0
+        ? t('Show the queue, {n} to play', { n: upcoming })
+        : t('Show the queue')}
+      title={t('Show the queue (Q)')}
       onclick={onToggle}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true"
@@ -155,11 +158,11 @@
     </button>
   </aside>
 {:else}
-  <aside class="panel" aria-label="Queue">
+  <aside class="panel" aria-label={t('Queue')}>
     <header>
-      <h2 title="Shift+N plays the next video">Queue</h2>
+      <h2 title={t('Shift+N plays the next video')}>{t('Queue')}</h2>
       {#if upcoming > 0}
-        <span class="sub">{upcoming} to play</span>
+        <span class="sub">{t('{n} to play', { n: upcoming })}</span>
       {/if}
       <button
         bind:this={menuButton}
@@ -168,8 +171,8 @@
         aria-haspopup="true"
         aria-expanded={menuOpen}
         aria-controls="queue-menu"
-        aria-label="Queue options"
-        title="Queue options"
+        aria-label={t('Queue options')}
+        title={t('Queue options')}
         onclick={() => {
           menuOpen = !menuOpen;
           confirmClear = false;
@@ -183,15 +186,15 @@
         type="button"
         class="toggle"
         aria-expanded="true"
-        aria-label="Hide the queue"
-        title="Hide the queue (Q)"
+        aria-label={t('Hide the queue')}
+        title={t('Hide the queue (Q)')}
         onclick={onToggle}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" /></svg>
       </button>
     </header>
     {#if queue.items.length > 0}
-      <p class="keys" aria-hidden="true">↑↓ move · Enter play · P pause · Del remove</p>
+      <p class="keys" aria-hidden="true">{t('↑↓ move · Enter play · P pause · Del remove')}</p>
     {/if}
 
     {#if menuOpen}
@@ -200,7 +203,7 @@
         open
         id="queue-menu"
         class="menu"
-        aria-label="Queue options"
+        aria-label={t('Queue options')}
         onkeydown={(event: KeyboardEvent) => {
           if (event.key === 'Escape') {
             event.preventDefault();
@@ -212,7 +215,7 @@
         {#if onSort}
           <div class="sort" role="group" aria-labelledby="queue-sort-label">
             <span id="queue-sort-label" class="menu-label"
-              >Sort by… <span class="hint">(once; drag to reorder after)</span></span
+              >{t('Sort by…')} <span class="hint">{t('(once; drag to reorder after)')}</span></span
             >
             {#each SORT_KEYS as option (option.key)}
               <button
@@ -231,14 +234,16 @@
           <button
             type="button"
             disabled={queue.items.length === 0}
-            title="Stops downloading and uploading in the background until you resume; playing a video still works"
+            title={t(
+              'Stops downloading and uploading in the background until you resume; playing a video still works',
+            )}
             onclick={() => {
               onTogglePause(
                 queue.items.map((i) => i.id),
                 anyRunning,
               );
               chose();
-            }}>{anyRunning ? 'Pause all (download and upload)' : 'Resume all'}</button
+            }}>{anyRunning ? t('Pause all (download and upload)') : t('Resume all')}</button
           >
         {/if}
         <button
@@ -247,24 +252,24 @@
           onclick={() => {
             onClearPlayed();
             chose();
-          }}>Clear played</button
+          }}>{t('Clear played')}</button
         >
         {#if confirmClear}
           <span class="confirm">
-            Clear all {queue.items.length}?
+            {t('Clear all {n}?', { n: queue.items.length })}
             <button
               type="button"
               class="danger"
               onclick={() => {
                 onClear();
                 chose();
-              }}>Clear</button
+              }}>{t('Clear')}</button
             >
             <button
               type="button"
               onclick={() => {
                 confirmClear = false;
-              }}>Keep</button
+              }}>{t('Keep')}</button
             >
           </span>
         {:else}
@@ -273,7 +278,7 @@
             disabled={queue.items.length === 0}
             onclick={() => {
               confirmClear = true;
-            }}>Clear all…</button
+            }}>{t('Clear all…')}</button
           >
         {/if}
       </dialog>
@@ -283,20 +288,20 @@
       <div class="blocked" role="status">
         <p>{blockedNotice}</p>
         {#if onNetworkSettings}
-          <button type="button" onclick={onNetworkSettings}>Network settings</button>
+          <button type="button" onclick={onNetworkSettings}>{t('Network settings')}</button>
         {/if}
       </div>
     {/if}
 
     {#if queue.items.length > 0 && linkLine}
-      <p class="link" title="Measured from what all torrents download together">
+      <p class="link" title={t('Measured from what all torrents download together')}>
         {linkLine}
       </p>
     {/if}
 
     {#if playingTitle}
       <p class="now">
-        <span class="label">Playing</span>
+        <span class="label">{t('Playing')}</span>
         <span class="title" title={playingTitle}>{playingTitle}</span>
       </p>
     {/if}
@@ -304,21 +309,23 @@
     <div class="body">
       {#if queue.items.length === 0}
         <p class="empty">
-          Nothing queued yet. Use <strong>Queue</strong> on a search result or a file to line up videos
-          to watch.
+          {t('Nothing queued yet. Use')} <strong>{t('Queue')}</strong>
+          {t('on a search result or a file to line up videos to watch.')}
         </p>
       {:else}
         {#if playingId === null && playingTitle === null}
           {@const first = queue.items[0]}
           {#if first}
             <div class="queue-start">
-              <p>Queued videos download in the background while there is bandwidth to spare.</p>
+              <p>
+                {t('Queued videos download in the background while there is bandwidth to spare.')}
+              </p>
               <button
                 type="button"
                 disabled={isBusy(groupKey(first))}
                 onclick={() => {
                   onPlay(first);
-                }}>{isBusy(groupKey(first)) ? 'Loading…' : 'Play first'}</button
+                }}>{isBusy(groupKey(first)) ? t('Loading…') : t('Play first')}</button
               >
             </div>
           {/if}

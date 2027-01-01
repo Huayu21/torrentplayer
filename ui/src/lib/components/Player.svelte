@@ -52,6 +52,7 @@
   import type { SettingsSection } from '../settings';
   import { Ewma, bufferHealth, bufferedSeconds, etaSeconds, type StatusInfo } from '../stats';
   import { endCard, endCardTakesFocus } from '../upnext';
+  import { t } from '../i18n.svelte';
   import Controls from './Controls.svelte';
   import DebugOverlay from './DebugOverlay.svelte';
   import SettingsPage from './settings/SettingsPage.svelte';
@@ -115,7 +116,7 @@
   const AUDIO_SAMPLE_MS = 500;
   /** The "Continuing from…" chip leaves after this long, or at the first play, pause, or seek. */
   const RESUME_CHIP_MS = 8000;
-  const START_HINT = 'Press Space or the play button to start';
+  const START_HINT = t('Press Space or the play button to start');
   /** How long the "Converting…" notice stays once the video plays. */
   const CONVERSION_NOTICE_MS = 10_000;
   /** A seek hold is released this long after `seeked` even if no frame was seen painted. */
@@ -316,13 +317,13 @@
    */
   const blocked = $derived(seeking || loading !== null ? pausedMessage(network) : null);
   const status = $derived(
-    playbackError ?? blocked ?? (seeking ? 'Seeking…' : null) ?? loading?.text ?? null,
+    playbackError ?? blocked ?? (seeking ? t('Seeking…') : null) ?? loading?.text ?? null,
   );
   /** What screen readers hear: the same, without the figures that change every second. */
   const spokenStatus = $derived(
     playbackError ??
       blocked ??
-      (seeking ? 'Seeking…' : null) ??
+      (seeking ? t('Seeking…') : null) ??
       loading?.spoken ??
       (needsClick ? START_HINT : ''),
   );
@@ -616,7 +617,9 @@
     } catch (reason: unknown) {
       if (subtitle === id) {
         subtitle = null;
-        subtitleError = `These subtitles could not be loaded: ${errorMessage(reason)}`;
+        subtitleError = t('These subtitles could not be loaded: {error}', {
+          error: errorMessage(reason),
+        });
       }
     } finally {
       subtitleLoading = false;
@@ -654,7 +657,9 @@
       localSubtitles = [...localSubtitles, { id, name: file.name, cues }];
       await selectSubtitle(id);
     } catch (reason: unknown) {
-      subtitleError = `This subtitle file could not be read: ${errorMessage(reason)}`;
+      subtitleError = t('This subtitle file could not be read: {error}', {
+        error: errorMessage(reason),
+      });
     }
   }
 
@@ -1126,8 +1131,9 @@
         stopConversion();
         return;
       }
-      playbackError =
-        "The built-in player can't play this format. It keeps downloading; once done you can open it in another player such as VLC.";
+      playbackError = t(
+        "The built-in player can't play this format. It keeps downloading; once done you can open it in another player such as VLC.",
+      );
     }}
   ></video>
 
@@ -1148,7 +1154,7 @@
       {#if chip}
         <div class="notice chip" role="status">
           <span>{chip} ·</span>
-          <button type="button" class="start-over" onclick={startOver}>Start over</button>
+          <button type="button" class="start-over" onclick={startOver}>{t('Start over')}</button>
         </div>
       {/if}
       {#if autoMuted}
@@ -1163,7 +1169,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 9v6h4l5 4V5L8 9zM16 9l5 6M21 9l-5 6" />
           </svg>
-          Muted — click to unmute
+          {t('Muted — click to unmute')}
         </button>
       {/if}
       {#if audioMessage}
@@ -1172,7 +1178,7 @@
           <button
             type="button"
             class="dismiss"
-            aria-label="Dismiss"
+            aria-label={t('Dismiss')}
             onclick={() => {
               audioDismissed = true;
             }}
@@ -1182,7 +1188,7 @@
         </div>
       {/if}
       {#if subtitleLoading}
-        <div class="notice" role="status"><span>Loading subtitles…</span></div>
+        <div class="notice" role="status"><span>{t('Loading subtitles…')}</span></div>
       {/if}
       {#if subtitleError}
         <div class="notice" role="status">
@@ -1190,7 +1196,7 @@
           <button
             type="button"
             class="dismiss"
-            aria-label="Dismiss"
+            aria-label={t('Dismiss')}
             onclick={() => {
               subtitleError = null;
             }}
@@ -1277,14 +1283,14 @@
             type="button"
             class="primary"
             aria-keyshortcuts="Shift+N"
-            onclick={onPlayNext}>Play next <kbd>(Shift+N)</kbd></button
+            onclick={onPlayNext}>{t('Play next')} <kbd>(Shift+N)</kbd></button
           >
           <button
             type="button"
             onclick={() => {
               seekTo(0);
               void startPlaying();
-            }}>Replay</button
+            }}>{t('Replay')}</button
           >
         {:else}
           <button
@@ -1294,7 +1300,7 @@
             onclick={() => {
               seekTo(0);
               void startPlaying();
-            }}>Replay</button
+            }}>{t('Replay')}</button
           >
         {/if}
       </div>
@@ -1311,7 +1317,7 @@
     <div class="settings-overlay">
       <SettingsPage
         section={settingsSection}
-        backLabel="Back to the video"
+        backLabel={t('Back to the video')}
         onBack={closeSettings}
       />
     </div>

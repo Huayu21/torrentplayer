@@ -5,6 +5,7 @@
    * that hides it for good (see `src/lib/vpnHint.ts`). `onClose`, if given, adds a button that
    * only hides it for now.
    */
+  import { t } from '../i18n.svelte';
   import { VPN_HINT, openVpnPost } from '../vpnHint';
 
   interface Props {
@@ -22,10 +23,10 @@
 <div class="hint" role="note">
   <p>{VPN_HINT}</p>
   <div class="actions">
-    <button type="button" class="link" onclick={openVpnPost}>Why use a VPN?</button>
-    <button type="button" class="quiet" onclick={onDismiss}>Don't show again</button>
+    <button type="button" class="link" onclick={openVpnPost}>{t('Why use a VPN?')}</button>
+    <button type="button" class="quiet" onclick={onDismiss}>{t("Don't show again")}</button>
     {#if onClose}
-      <button type="button" class="quiet" onclick={onClose}>Close</button>
+      <button type="button" class="quiet" onclick={onClose}>{t('Close')}</button>
     {/if}
   </div>
   {#if error}

@@ -14,6 +14,7 @@
 
 import type { AudioTrackDto } from './bindings/AudioTrackDto';
 import type { StreamAudio } from './bindings/StreamAudio';
+import { t } from './i18n.svelte';
 
 export type { AudioTrackDto, StreamAudio };
 
@@ -34,10 +35,14 @@ export function conversionNotice(conversion: Conversion, info: StreamAudio | nul
   switch (conversion) {
     case 'converting': {
       const codec = info?.primary?.label;
-      return `Converting ${codec === undefined ? '' : `${codec} `}audio so it can play here. Seeking may take a moment longer.`;
+      return codec === undefined
+        ? t('Converting audio so it can play here. Seeking may take a moment longer.')
+        : t('Converting {codec} audio so it can play here. Seeking may take a moment longer.', {
+            codec,
+          });
     }
     case 'failed':
-      return 'The audio could not be converted, so this video plays without sound.';
+      return t('The audio could not be converted, so this video plays without sound.');
     case 'off':
       return null;
   }
@@ -102,10 +107,15 @@ export function silenceThreshold(info: StreamAudio | null): number {
 }
 
 function codecSentence(primary: AudioTrackDto, alternative: AudioTrackDto | null): string {
-  const main = `This video's audio is ${primary.label}, which the built-in player can't play yet.`;
+  const main = t("This video's audio is {codec}, which the built-in player can't play yet.", {
+    codec: primary.label,
+  });
   return alternative === null
     ? main
-    : `${main} Another audio track (${alternative.label}) would play, but switching tracks isn't supported yet.`;
+    : t(
+        "{main} Another audio track ({label}) would play, but switching tracks isn't supported yet.",
+        { main, label: alternative.label },
+      );
 }
 
 /**
@@ -135,6 +145,11 @@ export function audioNotice(
     return null;
   }
   return primary === null
-    ? "No sound is being decoded. This video may have no audio, or its audio format isn't supported by the built-in player yet."
-    : `No sound is being decoded. This video's audio is ${primary.label}, which the built-in player may not support.`;
+    ? t(
+        "No sound is being decoded. This video may have no audio, or its audio format isn't supported by the built-in player yet.",
+      )
+    : t(
+        "No sound is being decoded. This video's audio is {codec}, which the built-in player may not support.",
+        { codec: primary.label },
+      );
 }

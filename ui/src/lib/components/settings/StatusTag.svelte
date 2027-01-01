@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 <script lang="ts">
   /* Says honestly when a setting takes effect. Nothing is shown for settings that apply now. */
+  import { t } from '../../i18n.svelte';
   import { availability } from '../../settings';
 
   interface Props {
@@ -13,12 +14,12 @@
 </script>
 
 {#if status === 'restart'}
-  <span class="tag restart" title="Saved now; TorrentPlayer uses it the next time it starts">
-    Applies on next start
+  <span class="tag restart" title={t('Saved now; TorrentPlayer uses it the next time it starts')}>
+    {t('Applies on next start')}
   </span>
 {:else if status === 'later'}
-  <span class="tag later" title="Saved now; it takes effect when this feature ships">
-    Coming in a later milestone
+  <span class="tag later" title={t('Saved now; it takes effect when this feature ships')}>
+    {t('Coming in a later milestone')}
   </span>
 {/if}
 

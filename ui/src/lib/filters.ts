@@ -9,6 +9,7 @@
  */
 
 import type { SearchResultDto } from './bindings/SearchResultDto';
+import { t } from './i18n.svelte';
 
 export type SortKey =
   | 'relevance'
@@ -70,6 +71,18 @@ export const SORT_LABELS: Record<SortKey, string> = {
   smallest: 'Smallest',
   name: 'Name A–Z',
 };
+
+/** A sort menu label in the interface language. */
+export function sortLabel(key: SortKey): string {
+  return t(SORT_LABELS[key]);
+}
+
+/** A category value as the interface shows it (`Movies` → `电影` in Chinese). */
+export function categoryLabel(value: string): string {
+  const known: readonly string[] = [...CATEGORY_CHOICES, 'XXX'];
+  const match = known.find((c) => sameText(c, value));
+  return match === undefined ? value : t(match);
+}
 
 /** Release sources from best to worst, for "Best quality" (camera copies come last). */
 const SOURCE_RANK: Record<string, number> = {

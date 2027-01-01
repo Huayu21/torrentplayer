@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 <script lang="ts">
+  import { t } from '../../i18n.svelte';
   import type { Settings } from '../../ipc';
   import Field from './Field.svelte';
   import RateField from './RateField.svelte';
@@ -16,15 +17,15 @@
 </script>
 
 <section class="card" aria-labelledby="bandwidth-title">
-  <h3 id="bandwidth-title">Bandwidth &amp; sharing</h3>
+  <h3 id="bandwidth-title">{t('Bandwidth & sharing')}</h3>
   <p class="intro">
-    Queued torrents keep downloading and sharing, finished or not, until you pause or remove them in
-    the queue. Pausing a torrent, or the whole queue, stops both; pausing one video of a torrent
-    stops its download while the torrent keeps sharing for its other queued videos.
+    {t(
+      'Queued torrents keep downloading and sharing, finished or not, until you pause or remove them in the queue. Pausing a torrent, or the whole queue, stops both; pausing one video of a torrent stops its download while the torrent keeps sharing for its other queued videos.',
+    )}
   </p>
   <RateField
     id="bandwidth-down"
-    label="Download limit"
+    label={t('Download limit')}
     path="bandwidth.downloadLimitKib"
     kib={b.downloadLimitKib}
     error={errors['bandwidth.downloadLimitKib']}
@@ -32,7 +33,7 @@
   />
   <RateField
     id="bandwidth-up"
-    label="Upload limit"
+    label={t('Upload limit')}
     path="bandwidth.uploadLimitKib"
     kib={b.uploadLimitKib}
     error={errors['bandwidth.uploadLimitKib']}
@@ -40,9 +41,9 @@
   />
   <Field
     id="bandwidth-peers"
-    label="Peer limit per torrent"
+    label={t('Peer limit per torrent')}
     path="bandwidth.peerLimit"
-    help="More peers can be faster but use more connections (5–500)."
+    help={t('More peers can be faster but use more connections (5–500).')}
     error={errors['bandwidth.peerLimit']}
   >
     <input
@@ -62,9 +63,11 @@
   </Field>
   <Field
     id="bandwidth-downloads"
-    label="Queued videos downloading at once"
+    label={t('Queued videos downloading at once')}
     path="bandwidth.maxDownloads"
-    help="0 downloads everything in the queue at once (0–100). The video you watch always comes first."
+    help={t(
+      '0 downloads everything in the queue at once (0–100). The video you watch always comes first.',
+    )}
     error={errors['bandwidth.maxDownloads']}
   >
     <input

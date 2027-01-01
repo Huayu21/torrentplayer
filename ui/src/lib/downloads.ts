@@ -10,6 +10,7 @@ import type { DownloadsSnapshot } from './bindings/DownloadsSnapshot';
 import type { ItemDownload } from './bindings/ItemDownload';
 import type { LinkUse } from './bindings/LinkUse';
 import { formatRate } from './format';
+import { t } from './i18n.svelte';
 
 export type { DownloadsSnapshot, ItemDownload, LinkUse };
 
@@ -22,15 +23,15 @@ export function formatEta(secs: number | null): string | null {
     return null;
   }
   if (secs < 60) {
-    return `${String(Math.max(1, Math.round(secs)))} s`;
+    return t('{n} s', { n: Math.max(1, Math.round(secs)) });
   }
   const mins = Math.round(secs / 60);
   if (mins < 60) {
-    return `${String(mins)} min`;
+    return t('{n} min', { n: mins });
   }
   const h = Math.floor(mins / 60);
   const m = mins % 60;
-  return m === 0 ? `${String(h)} h` : `${String(h)} h ${String(m)} min`;
+  return m === 0 ? t('{n} h', { n: h }) : t('{n} h {m} min', { n: h, m });
 }
 
 /** The share downloaded, 0–1, or null while the length is unknown. */
@@ -47,7 +48,7 @@ function percent(d: ItemDownload): string | null {
 }
 
 function peers(n: number): string {
-  return `${String(n)} ${n === 1 ? 'peer' : 'peers'}`;
+  return n === 1 ? t('{n} peer', { n }) : t('{n} peers', { n });
 }
 
 /**
@@ -67,37 +68,41 @@ export function describeDownload(d: ItemDownload, maxActive: number | null = nul
       }
       const eta = formatEta(d.etaSecs);
       if (eta !== null) {
-        parts.push(`${eta} left`);
+        parts.push(t('{eta} left', { eta }));
       }
       if (d.limited && d.state === 'downloading') {
-        parts.push('slowed for playback');
+        parts.push(t('slowed for playback'));
       }
       break;
     }
     case 'complete':
       // Finished torrents keep sharing until the user pauses or removes them.
-      parts.push(d.uploading ? 'Downloaded · sharing with others' : 'Downloaded');
+      parts.push(d.uploading ? t('Downloaded · sharing with others') : t('Downloaded'));
       break;
     case 'connecting':
       parts.push(
-        d.peersSeen > 0 ? `Connecting to peers (${String(d.peersSeen)} found)` : 'Finding peers…',
+        d.peersSeen > 0
+          ? t('Connecting to peers ({n} found)', { n: d.peersSeen })
+          : t('Finding peers…'),
       );
       if (pct !== null && d.downloaded > 0) {
         parts.push(pct);
       }
       break;
     case 'starting':
-      parts.push('Starting…');
+      parts.push(t('Starting…'));
       break;
     case 'queued':
       parts.push(
         d.waitReason === 'playback'
-          ? 'Waiting for playback: the video playing needs the bandwidth'
+          ? t('Waiting for playback: the video playing needs the bandwidth')
           : d.waitReason === 'limit'
             ? maxActive === null
-              ? 'Waiting: your limit of downloads at once (Settings → Bandwidth)'
-              : `Waiting: up to ${String(maxActive)} queued videos download at once (Settings → Bandwidth)`
-            : 'Waiting',
+              ? t('Waiting: your limit of downloads at once (Settings → Bandwidth)')
+              : t('Waiting: up to {n} queued videos download at once (Settings → Bandwidth)', {
+                  n: maxActive,
+                })
+            : t('Waiting'),
       );
       if (pct !== null && d.downloaded > 0) {
         parts.push(pct);
@@ -105,14 +110,16 @@ export function describeDownload(d: ItemDownload, maxActive: number | null = nul
       break;
     case 'paused':
       // Only the user pauses; nothing resumes it but the user.
-      parts.push('Paused by you');
+      parts.push(t('Paused by you'));
       if (pct !== null && d.downloaded > 0) {
         parts.push(pct);
       }
       break;
     case 'failed':
       parts.push(
-        d.error === null ? 'Could not start; trying again soon' : `${d.error} Trying again soon.`,
+        d.error === null
+          ? t('Could not start; trying again soon')
+          : t('{error} Trying again soon.', { error: d.error }),
       );
       break;
   }
@@ -169,21 +176,21 @@ export function withPause(paused: boolean, d: ItemDownload | undefined): ItemDow
 export function barTitle(d: ItemDownload, maxActive: number | null = null): string {
   switch (d.state) {
     case 'paused':
-      return 'Paused by you';
+      return t('Paused by you');
     case 'queued':
     case 'starting':
     case 'failed':
-      return describeDownload(d, maxActive) ?? 'Waiting';
+      return describeDownload(d, maxActive) ?? t('Waiting');
     default:
       break;
   }
   switch (toneOf(d)) {
     case 'playable':
-      return 'Ready to play';
+      return t('Ready to play');
     case 'downloading':
-      return 'Downloading, not ready to play yet';
+      return t('Downloading, not ready to play yet');
     case 'waiting':
-      return 'Waiting for peers';
+      return t('Waiting for peers');
   }
 }
 
@@ -210,23 +217,23 @@ export function describeLink(link: LinkUse): string | null {
   }
   const parts: string[] = [];
   if (link.capacityBps > 0) {
-    parts.push(`Speed ≈ ${formatRate(link.capacityBps)}`);
+    parts.push(t('Speed ≈ {rate}', { rate: formatRate(link.capacityBps) }));
   }
-  parts.push(`${formatRate(link.usedBps)} in use`);
+  parts.push(t('{rate} in use', { rate: formatRate(link.usedBps) }));
   if (link.active > 0) {
     parts.push(
       link.maxActive === null
-        ? `${String(link.active)} downloading`
-        : `${String(link.active)} of max ${String(link.maxActive)} downloading`,
+        ? t('{n} downloading', { n: link.active })
+        : t('{a} of max {m} downloading', { a: link.active, m: link.maxActive }),
     );
   }
   if (link.playbackNeedBps !== null) {
     parts.push(
       link.pressure === 'starving'
-        ? 'queue held for the video playing'
+        ? t('queue held for the video playing')
         : link.pressure === 'guarded'
-          ? 'the video playing comes first'
-          : 'playback has enough',
+          ? t('the video playing comes first')
+          : t('playback has enough'),
     );
   }
   return parts.join(' · ');

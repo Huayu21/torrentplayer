@@ -6,6 +6,7 @@
    * Settings → Network & VPN; `onClose` one that only hides it for now.
    */
   import type { NetworkHold } from '../bindings/NetworkHold';
+  import { t } from '../i18n.svelte';
   import { holdNotice } from '../networkHold';
 
   interface Props {
@@ -35,13 +36,13 @@
   {/if}
   <div class="actions">
     <button type="button" class="primary" onclick={onDismiss}>
-      {held ? 'Connect directly' : 'Dismiss'}
+      {held ? t('Connect directly') : t('Dismiss')}
     </button>
     {#if onOpen}
-      <button type="button" class="quiet" onclick={onOpen}>Network settings</button>
+      <button type="button" class="quiet" onclick={onOpen}>{t('Network settings')}</button>
     {/if}
     {#if onClose}
-      <button type="button" class="quiet" onclick={onClose}>Close</button>
+      <button type="button" class="quiet" onclick={onClose}>{t('Close')}</button>
     {/if}
   </div>
   {#if error}

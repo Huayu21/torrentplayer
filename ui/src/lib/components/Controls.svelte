@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 <script lang="ts">
+  import { t } from '../i18n.svelte';
   import type { SettingsSection } from '../settings';
   import type { StatusInfo } from '../stats';
   import { formatTime, type ThumbnailSource } from '../seekbar';
@@ -98,7 +99,7 @@
   class="controls"
   class:visible
   role="group"
-  aria-label="Playback controls"
+  aria-label={t('Playback controls')}
   onpointerenter={() => {
     onHover(true);
   }}
@@ -119,7 +120,7 @@
       type="button"
       class="icon"
       onclick={onTogglePlay}
-      aria-label={paused ? 'Play' : 'Pause'}
+      aria-label={paused ? t('Play') : t('Pause')}
     >
       {#if paused}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
@@ -131,8 +132,8 @@
     <button
       type="button"
       class="icon skip"
-      aria-label="Rewind 10 seconds"
-      title="Rewind 10 seconds (←)"
+      aria-label={t('Rewind 10 seconds')}
+      title={t('Rewind 10 seconds (←)')}
       aria-disabled={!canRewind}
       onclick={() => {
         if (canRewind) {
@@ -148,8 +149,8 @@
     <button
       type="button"
       class="icon skip"
-      aria-label="Forward 10 seconds"
-      title="Forward 10 seconds (→)"
+      aria-label={t('Forward 10 seconds')}
+      title={t('Forward 10 seconds (→)')}
       aria-disabled={!canForward}
       onclick={() => {
         if (canForward) {
@@ -171,7 +172,7 @@
         class="text"
         aria-haspopup="listbox"
         aria-expanded={menuOpen}
-        aria-label="Playback speed"
+        aria-label={t('Playback speed')}
         onclick={() => {
           menuOpen = !menuOpen;
           subtitleMenuOpen = false;
@@ -180,7 +181,7 @@
         {rateLabel(rate)}
       </button>
       {#if menuOpen}
-        <ul class="rates" role="listbox" aria-label="Playback speed">
+        <ul class="rates" role="listbox" aria-label={t('Playback speed')}>
           {#each RATES as r (r)}
             <li>
               <button
@@ -205,7 +206,7 @@
       type="button"
       class="icon"
       onclick={onToggleMute}
-      aria-label={muted || volume === 0 ? 'Unmute' : 'Mute'}
+      aria-label={muted || volume === 0 ? t('Unmute') : t('Mute')}
     >
       {#if muted || volume === 0}
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -224,7 +225,7 @@
       max="1"
       step="0.05"
       value={muted ? 0 : volume}
-      aria-label="Volume"
+      aria-label={t('Volume')}
       oninput={(event) => {
         onVolume(Number(event.currentTarget.value));
       }}
@@ -240,8 +241,8 @@
         class:dim={note !== null}
         aria-haspopup="listbox"
         aria-expanded={subtitleMenuOpen}
-        aria-label={subtitle === null ? 'Subtitles (off)' : 'Subtitles (on)'}
-        title="Subtitles (C)"
+        aria-label={subtitle === null ? t('Subtitles (off)') : t('Subtitles (on)')}
+        title={t('Subtitles (C)')}
         onclick={() => {
           subtitleMenuOpen = !subtitleMenuOpen;
           menuOpen = false;
@@ -253,7 +254,7 @@
         </svg>
       </button>
       {#if subtitleMenuOpen}
-        <ul class="subs" role="listbox" aria-label="Subtitles">
+        <ul class="subs" role="listbox" aria-label={t('Subtitles')}>
           {#if note !== null}
             <li class="heading" role="presentation">{note}</li>
           {:else}
@@ -267,7 +268,7 @@
                   chooseSubtitle(null);
                 }}
               >
-                <span class="label">Off</span>
+                <span class="label">{t('Off')}</span>
               </button>
             </li>
             {#each groups as group (group.title)}
@@ -307,7 +308,7 @@
                 onLoadSubtitles?.();
               }}
             >
-              <span class="label">Load subtitle file…</span>
+              <span class="label">{t('Load subtitle file…')}</span>
             </button>
           </li>
         </ul>
@@ -320,8 +321,8 @@
       onclick={() => {
         onSettings('playback');
       }}
-      aria-label="Settings"
-      title="Settings (Ctrl+,)"
+      aria-label={t('Settings')}
+      title={t('Settings (Ctrl+,)')}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true" class="gear">
         <path
@@ -334,7 +335,7 @@
       type="button"
       class="icon"
       onclick={onToggleFullscreen}
-      aria-label={fullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+      aria-label={fullscreen ? t('Exit fullscreen') : t('Fullscreen')}
     >
       {#if fullscreen}
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -350,9 +351,9 @@
       type="button"
       class="text"
       onclick={onBack}
-      title="Back (Esc). The video keeps its place."
+      title={t('Back (Esc). The video keeps its place.')}
     >
-      Back
+      {t('Back')}
     </button>
   </div>
 

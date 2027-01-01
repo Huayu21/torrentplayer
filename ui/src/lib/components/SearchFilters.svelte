@@ -14,10 +14,12 @@
     activeFilterCount,
     facets,
     hiddenNonVideos,
+    sortLabel,
     type SearchFilters,
     type SortKey,
   } from '../filters';
   import { formatBytes } from '../format';
+  import { t } from '../i18n.svelte';
 
   interface Props {
     filters: SearchFilters;
@@ -52,15 +54,15 @@
   }
 
   const resolutionLabel = (r: number): string =>
-    r === 0 ? 'Any quality' : r === 2160 ? '4K only' : `${String(r)}p and up`;
+    r === 0 ? t('Any quality') : r === 2160 ? t('4K only') : t('{res}p and up', { res: r });
 </script>
 
-<div class="filters" role="group" aria-label="Filter and sort results">
+<div class="filters" role="group" aria-label={t('Filter and sort results')}>
   <label class="sort" class:set={filters.sort !== 'relevance'}>
-    <span>Sort</span>
+    <span>{t('Sort')}</span>
     <select bind:value={filters.sort}>
       {#each sorts as key (key)}
-        <option value={key}>{SORT_LABELS[key]}</option>
+        <option value={key}>{sortLabel(key)}</option>
       {/each}
     </select>
   </label>
@@ -68,7 +70,7 @@
 
   <select
     bind:value={filters.minResolution}
-    aria-label="Minimum quality"
+    aria-label={t('Minimum quality')}
     class:set={filters.minResolution !== 0}
   >
     {#each RESOLUTION_STEPS as r (r)}
@@ -78,20 +80,20 @@
 
   <select
     bind:value={filters.minSeeders}
-    aria-label="Minimum seeders"
+    aria-label={t('Minimum seeders')}
     class:set={filters.minSeeders !== 0}
   >
     {#each SEEDER_STEPS as n (n)}
-      <option value={n}>{n === 0 ? 'Any seeders' : `${String(n)}+ seeders`}</option>
+      <option value={n}>{n === 0 ? t('Any seeders') : t('{n}+ seeders', { n })}</option>
     {/each}
   </select>
 
   <select
     bind:value={filters.minSizeBytes}
-    aria-label="Smallest size"
+    aria-label={t('Smallest size')}
     class:set={filters.minSizeBytes !== null}
   >
-    <option value={null}>Any min size</option>
+    <option value={null}>{t('Any min size')}</option>
     {#each SIZE_STEPS as bytes (bytes)}
       <option value={bytes}>≥ {formatBytes(bytes)}</option>
     {/each}
@@ -99,17 +101,21 @@
 
   <select
     bind:value={filters.maxSizeBytes}
-    aria-label="Largest size"
+    aria-label={t('Largest size')}
     class:set={filters.maxSizeBytes !== null}
   >
-    <option value={null}>Any max size</option>
+    <option value={null}>{t('Any max size')}</option>
     {#each SIZE_STEPS as bytes (bytes)}
       <option value={bytes}>≤ {formatBytes(bytes)}</option>
     {/each}
   </select>
 
-  <select bind:value={filters.indexer} aria-label="Source" class:set={filters.indexer !== null}>
-    <option value={null}>All sources</option>
+  <select
+    bind:value={filters.indexer}
+    aria-label={t('Source')}
+    class:set={filters.indexer !== null}
+  >
+    <option value={null}>{t('All sources')}</option>
     {#each withChosen(options.indexers, filters.indexer) as facet (facet.value)}
       <option value={facet.value}>{facet.value} ({facet.count})</option>
     {/each}
@@ -117,34 +123,36 @@
 
   <label class="check" class:set={filters.playableOnly}>
     <input type="checkbox" bind:checked={filters.playableOnly} />
-    Plays here
+    {t('Plays here')}
   </label>
   <label class="check" class:set={filters.hideCamera}>
     <input type="checkbox" bind:checked={filters.hideCamera} />
-    No camera copies
+    {t('No camera copies')}
   </label>
-  <label class="check" title="Hide ebooks, software, and games (video and audio stay)">
+  <label class="check" title={t('Hide ebooks, software, and games (video and audio stay)')}>
     <input type="checkbox" bind:checked={filters.videosOnly} />
-    Playable only
+    {t('Playable only')}
   </label>
 
   <p class="summary" aria-live="polite">
     {#if active > 0}
-      {shown} of {results.length} shown
-      <button type="button" class="link" onclick={reset}>Reset filters</button>
+      {t('{shown} of {total} shown', { shown, total: results.length })}
+      <button type="button" class="link" onclick={reset}>{t('Reset filters')}</button>
     {/if}
     {#if notVideos > 0}
-      <span class="hidden-pick">{active > 0 ? '· ' : ''}{notVideos} hidden: nothing to play</span>
+      <span class="hidden-pick"
+        >{active > 0 ? '· ' : ''}{t('{n} hidden: nothing to play', { n: notVideos })}</span
+      >
       <button
         type="button"
         class="link"
         onclick={() => {
           filters = { ...filters, videosOnly: false };
-        }}>Show</button
+        }}>{t('Show')}</button
       >
     {/if}
     {#if bestPickHidden}
-      <span class="hidden-pick">· Best pick hidden by the filters</span>
+      <span class="hidden-pick">{t('· Best pick hidden by the filters')}</span>
     {/if}
   </p>
 </div>

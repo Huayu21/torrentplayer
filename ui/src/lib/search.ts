@@ -9,6 +9,7 @@ import type { PrefetchRequest } from './bindings/PrefetchRequest';
 import type { SearchResultDto } from './bindings/SearchResultDto';
 import type { ThumbnailRequest } from './bindings/ThumbnailRequest';
 import { mayNotPlay } from './files';
+import { t } from './i18n.svelte';
 
 /** Whether input is a link to add directly rather than words to search for. */
 export function looksLikeLink(text: string): boolean {
@@ -42,13 +43,15 @@ export function formatPublished(iso: string | null): string {
  */
 export function pendingSourcesLabel(completed: number, total: number): string {
   if (total <= 0) {
-    return 'searching more sources…';
+    return t('searching more sources…');
   }
   const left = total - completed;
   if (left <= 0) {
-    return 'finishing…';
+    return t('finishing…');
   }
-  return `searching ${String(left)} more source${left === 1 ? '' : 's'}…`;
+  return left === 1
+    ? t('searching {n} more source…', { n: left })
+    : t('searching {n} more sources…', { n: left });
 }
 
 /**
@@ -166,11 +169,13 @@ export function preloadLabel(
   }
   switch (status.phase) {
     case 'resolving':
-      return 'Preloading…';
+      return t('Preloading…');
     case 'buffering':
-      return `Preloading… ${String(Math.floor(Math.min(1, Math.max(0, status.progress)) * 100))}%`;
+      return t('Preloading… {percent}%', {
+        percent: Math.floor(Math.min(1, Math.max(0, status.progress)) * 100),
+      });
     case 'ready':
-      return 'Ready to play instantly';
+      return t('Ready to play instantly');
     default:
       return null;
   }
@@ -188,10 +193,10 @@ export function preloadActive(status: Pick<PreloadStatusDto, 'phase'> | null): b
 export function qualityNotes(quality: QualityDto): string[] {
   const notes: string[] = [];
   if (quality.camera) {
-    notes.push('Camera copy');
+    notes.push(t('Camera copy'));
   }
   if (quality.suspectSize) {
-    notes.push('Too small for 4K');
+    notes.push(t('Too small for 4K'));
   }
   if (quality.playable === 'needsFullPlayer') {
     notes.push(mayNotPlay(quality.container ?? quality.codec));

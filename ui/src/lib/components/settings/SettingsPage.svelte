@@ -23,6 +23,7 @@
     withPatch,
     type SettingsSection,
   } from '../../settings';
+  import { t } from '../../i18n.svelte';
   import AboutSection from './AboutSection.svelte';
   import AdvancedSection from './AdvancedSection.svelte';
   import BandwidthSection from './BandwidthSection.svelte';
@@ -39,23 +40,23 @@
     backLabel?: string;
   }
 
-  let { onBack, section = 'playback', backLabel = 'Back' }: Props = $props();
+  let { onBack, section = 'playback', backLabel = t('Back') }: Props = $props();
 
   type SectionId = SettingsSection;
 
   const SECTIONS: { id: SectionId; label: string }[] = [
-    { id: 'playback', label: 'Playback' },
-    { id: 'storage', label: 'Downloads & storage' },
-    { id: 'bandwidth', label: 'Bandwidth & sharing' },
-    { id: 'search', label: 'Search' },
-    { id: 'network', label: 'Network & VPN' },
-    { id: 'advanced', label: 'Advanced' },
-    { id: 'about', label: 'About' },
+    { id: 'playback', label: t('Playback') },
+    { id: 'storage', label: t('Downloads & storage') },
+    { id: 'bandwidth', label: t('Bandwidth & sharing') },
+    { id: 'search', label: t('Search') },
+    { id: 'network', label: t('Network & VPN') },
+    { id: 'advanced', label: t('Advanced') },
+    { id: 'about', label: t('About') },
   ];
 
   const RESTART_NAMES: Record<string, string> = {
-    'storage.downloadDir': 'download folder',
-    'advanced.engine': 'torrent engine',
+    'storage.downloadDir': t('download folder'),
+    'advanced.engine': t('torrent engine'),
   };
 
   let view = $state<SettingsView | null>(null);
@@ -90,15 +91,20 @@
     onSaved: (next, more) => {
       showSaved(next);
       if (!more) {
-        showToast('Saved');
+        showToast(t('Saved'));
       }
     },
     onError: (reason) => {
       const field = fieldError(reason);
       if (field) {
-        errors = { ...errors, [field.field]: field.message };
+        errors = { ...errors, [field.field]: t(field.message) };
       }
-      showToast(`Not saved: ${field ? field.message : errorMessage(reason)}`, true);
+      showToast(
+        t('Not saved: {error}', {
+          error: field ? t(field.message) : errorMessage(reason),
+        }),
+        true,
+      );
       if (view) {
         showSaved(view);
       }
@@ -195,10 +201,10 @@
     <button type="button" class="back" disabled={leaving} onclick={() => void leave()}
       >← {backLabel}</button
     >
-    <h2>Settings</h2>
+    <h2>{t('Settings')}</h2>
   </header>
   <div class="layout">
-    <nav aria-label="Settings sections">
+    <nav aria-label={t('Settings sections')}>
       <ul>
         {#each SECTIONS as section, i (section.id)}
           <li>
@@ -220,22 +226,26 @@
     </nav>
     <div class="content">
       {#if loadError}
-        <p class="load-error" role="alert">Settings could not be loaded: {loadError}</p>
+        <p class="load-error" role="alert">
+          {t('Settings could not be loaded: {error}', { error: loadError })}
+        </p>
       {:else if !view || !local}
-        <p class="muted">Loading…</p>
+        <p class="muted">{t('Loading…')}</p>
       {:else}
         {#if view.warnings.length > 0}
           <ul class="warnings" role="status">
             {#each view.warnings as warning, i (i)}
-              <li>{warning}</li>
+              <li>{t(warning)}</li>
             {/each}
           </ul>
         {/if}
         {#if view.restartRequired.length > 0}
           <p class="restart" role="status">
-            Restart TorrentPlayer to use the new {view.restartRequired
-              .map((path) => RESTART_NAMES[path] ?? path)
-              .join(' and ')}.
+            {t('Restart TorrentPlayer to use the new {names}.', {
+              names: view.restartRequired
+                .map((path) => RESTART_NAMES[path] ?? path)
+                .join(t(' and ')),
+            })}
           </p>
         {/if}
         {#if active === 'playback'}

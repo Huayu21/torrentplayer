@@ -7,6 +7,7 @@ import type { NetworkModeKind } from './bindings/NetworkModeKind';
 import type { QualityDto } from './bindings/QualityDto';
 import type { TorrentDetailsDto } from './bindings/TorrentDetailsDto';
 import { fileName, isPlayable, mayNotPlay, sortFiles } from './files';
+import { t } from './i18n.svelte';
 
 /** Videos listed before "+N more". */
 export const LISTED_VIDEOS = 10;
@@ -51,7 +52,7 @@ export function summarizeFiles(files: readonly FileSummary[]): FilesSummary {
         b[1] - a[1] ||
         a[0].localeCompare(b[0]),
     )
-    .map(([type, n]) => `${String(n)} ${type}`)
+    .map(([type, n]) => `${String(n)} ${type === 'other' ? t('other') : type}`)
     .join(' · ');
   return {
     videoCount: videos.length,
@@ -73,14 +74,15 @@ export function trackerSummary(
   webSeeds: number,
   udpAllowed: boolean | null,
 ): { text: string; needsDirect: boolean } {
-  const plural = (n: number, word: string): string => `${String(n)} ${word}${n === 1 ? '' : 's'}`;
+  const plural = (n: number, one: string, many: string): string =>
+    n === 1 ? t('{n} ' + one, { n }) : t('{n} ' + many, { n });
   const parts = [
-    udp > 0 ? plural(udp, 'UDP tracker') : null,
-    http > 0 ? plural(http, 'HTTP tracker') : null,
-    webSeeds > 0 ? plural(webSeeds, 'web seed') : null,
+    udp > 0 ? plural(udp, 'UDP tracker', 'UDP trackers') : null,
+    http > 0 ? plural(http, 'HTTP tracker', 'HTTP trackers') : null,
+    webSeeds > 0 ? plural(webSeeds, 'web seed', 'web seeds') : null,
   ].filter((p): p is string => p !== null);
   return {
-    text: parts.length === 0 ? 'No trackers (peers from the DHT only)' : parts.join(' · '),
+    text: parts.length === 0 ? t('No trackers (peers from the DHT only)') : parts.join(' · '),
     needsDirect: udp > 0 && http === 0 && webSeeds === 0 && udpAllowed === false,
   };
 }
@@ -90,18 +92,20 @@ export function playsVerdict(
   quality: Pick<QualityDto, 'playable' | 'container' | 'codec'>,
 ): string {
   const what = [quality.container, quality.codec].filter((p) => p !== null).join(', ');
-  const because = what === '' ? '' : ` (${what})`;
+  const because = what === '' ? '' : t(' ({what})', { what });
   switch (quality.playable) {
     case 'plays':
-      return `Plays in the built-in player${because}`;
+      return t('Plays in the built-in player{because}', { because });
     case 'likely':
-      return `Probably plays in the built-in player${because}`;
+      return t('Probably plays in the built-in player{because}', { because });
     case 'unlikely':
-      return `Probably does not play in the built-in player${because}: needs a hardware decoder`;
+      return t('Probably does not play in the built-in player{because}: needs a hardware decoder', {
+        because,
+      });
     case 'needsFullPlayer':
       return mayNotPlay(what === '' ? null : what);
     default:
-      return 'The title does not say whether it plays here';
+      return t('The title does not say whether it plays here');
   }
 }
 
@@ -113,14 +117,14 @@ export function soundVerdict(
     return null;
   }
   if (quality.audioPlays === null) {
-    return `${quality.audio}: sound here unknown`;
+    return t('{audio}: sound here unknown', { audio: quality.audio });
   }
   if (quality.audioConverted) {
-    return `${quality.audio}: plays with sound here, converted to stereo`;
+    return t('{audio}: plays with sound here, converted to stereo', { audio: quality.audio });
   }
   return quality.audioPlays
-    ? `${quality.audio}: plays with sound here`
-    : `${quality.audio}: no sound in the built-in player`;
+    ? t('{audio}: plays with sound here', { audio: quality.audio })
+    : t('{audio}: no sound in the built-in player', { audio: quality.audio });
 }
 
 /**
@@ -131,9 +135,9 @@ export function soundVerdict(
 export function browserNote(mode: NetworkModeKind | null): string | null {
   switch (mode) {
     case 'wireGuard':
-      return "Opens in your browser, outside TorrentPlayer's WireGuard tunnel.";
+      return t("Opens in your browser, outside TorrentPlayer's WireGuard tunnel.");
     case 'socks5':
-      return "Opens in your browser, outside TorrentPlayer's SOCKS5 proxy.";
+      return t("Opens in your browser, outside TorrentPlayer's SOCKS5 proxy.");
     default:
       return null;
   }
@@ -143,11 +147,11 @@ export function browserNote(mode: NetworkModeKind | null): string | null {
 export function healthLabel(health: string | null): string | null {
   switch (health) {
     case 'good':
-      return 'Healthy (10 or more seeders)';
+      return t('Healthy (10 or more seeders)');
     case 'low':
-      return 'Few seeders (1–9)';
+      return t('Few seeders (1–9)');
     case 'dead':
-      return 'No seeders';
+      return t('No seeders');
     default:
       return null;
   }

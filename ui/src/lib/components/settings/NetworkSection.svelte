@@ -10,6 +10,7 @@
   import { onMount } from 'svelte';
   import type { NetworkMode } from '../../bindings/NetworkMode';
   import type { WireGuardSettings } from '../../bindings/WireGuardSettings';
+  import { t } from '../../i18n.svelte';
   import {
     checkConnection,
     clearSecret,
@@ -53,18 +54,24 @@
   const MODES: { value: NetworkMode; label: string; help: string }[] = [
     {
       value: 'direct',
-      label: 'Direct',
-      help: 'Connect straight to peers. They can see your IP address, unless a VPN app is connected on this computer.',
+      label: t('Direct'),
+      help: t(
+        'Connect straight to peers. They can see your IP address, unless a VPN app is connected on this computer.',
+      ),
     },
     {
       value: 'socks5',
-      label: 'SOCKS5 proxy',
-      help: 'Route traffic through a SOCKS5 proxy (many VPN providers offer one). If it stops answering, traffic is blocked.',
+      label: t('SOCKS5 proxy'),
+      help: t(
+        'Route traffic through a SOCKS5 proxy (many VPN providers offer one). If it stops answering, traffic is blocked.',
+      ),
     },
     {
       value: 'wireGuard',
-      label: 'WireGuard',
-      help: 'Import a WireGuard .conf file from your VPN provider and connect inside TorrentPlayer. No separate VPN app or administrator rights are needed.',
+      label: t('WireGuard'),
+      help: t(
+        'Import a WireGuard .conf file from your VPN provider and connect inside TorrentPlayer. No separate VPN app or administrator rights are needed.',
+      ),
     },
   ];
 
@@ -187,7 +194,7 @@
       onSecrets(result.secrets);
       importText = '';
       pending = null;
-      importMessage = 'Configuration saved. Connecting to the WireGuard server…';
+      importMessage = t('Configuration saved. Connecting to the WireGuard server…');
     } catch (reason: unknown) {
       importMessage = errorMessage(reason);
     } finally {
@@ -206,7 +213,7 @@
       fileInput.value = '';
     }
     if (file.size > 64 * 1024) {
-      importMessage = 'That file is too large to be a WireGuard configuration.';
+      importMessage = t('That file is too large to be a WireGuard configuration.');
       return;
     }
     // The file's text (with its private key) is never put on screen.
@@ -219,7 +226,7 @@
     try {
       await clearSecret('wireGuardPresharedKey');
       onSecrets(await clearSecret('wireGuardPrivateKey'));
-      importMessage = 'Configuration removed.';
+      importMessage = t('Configuration removed.');
     } catch (reason: unknown) {
       importMessage = errorMessage(reason);
     }
@@ -227,7 +234,7 @@
 </script>
 
 <section class="card" aria-labelledby="network-title">
-  <h3 id="network-title">Network &amp; VPN</h3>
+  <h3 id="network-title">{t('Network & VPN')}</h3>
 
   {#if removedNotice && n.hold}
     <div class="vpn-hint">
@@ -248,43 +255,43 @@
         <strong class="status-label">{summary.label}</strong>
         {#if canRetry}
           <button type="button" disabled={rechecking} onclick={() => void retry()}>
-            {rechecking ? 'Checking…' : 'Try again'}
+            {rechecking ? t('Checking…') : t('Try again')}
           </button>
         {/if}
       </div>
       <dl class="facts">
-        <dt>Mode</dt>
+        <dt>{t('Mode')}</dt>
         <dd>{MODE_NAMES[status.mode]}</dd>
         {#if status.endpoint}
-          <dt>Endpoint</dt>
+          <dt>{t('Endpoint')}</dt>
           <dd>{status.endpoint}</dd>
         {/if}
-        <dt>Torrent traffic</dt>
+        <dt>{t('Torrent traffic')}</dt>
         <dd>
           {status.trafficAllowed
-            ? 'Allowed'
+            ? t('Allowed')
             : status.mode === 'direct'
-              ? 'Blocked until the notice above is dismissed'
-              : 'Blocked by the kill switch'}{status.trafficAllowed && !status.trackersAllowed
-            ? ' · trackers off'
+              ? t('Blocked until the notice above is dismissed')
+              : t('Blocked by the kill switch')}{status.trafficAllowed && !status.trackersAllowed
+            ? t(' · trackers off')
             : ''}{status.trafficAllowed && !status.udpAllowed
-            ? ' · DHT and UDP off in this mode'
+            ? t(' · DHT and UDP off in this mode')
             : ''}{status.trafficAllowed && status.udpAllowed && status.mode === 'wireGuard'
-            ? ' · DHT and UDP trackers through WireGuard'
+            ? t(' · DHT and UDP trackers through WireGuard')
             : status.trafficAllowed && status.udpAllowed && status.mode === 'socks5'
-              ? ' · UDP relay when supported by the proxy'
+              ? t(' · UDP relay when supported by the proxy')
               : ''}
         </dd>
-        <dt>Incoming peers</dt>
+        <dt>{t('Incoming peers')}</dt>
         <dd>{describeIncoming(status.incoming)}</dd>
         {#if status.lastCheckMs !== null}
-          <dt>Last checked</dt>
+          <dt>{t('Last checked')}</dt>
           <dd>{time(status.lastCheckMs)}</dd>
         {/if}
       </dl>
       {#if events.length > 0}
         <details class="events">
-          <summary>Recent events</summary>
+          <summary>{t('Recent events')}</summary>
           <ul>
             {#each events as event, i (i)}
               <li class={event.level}>
@@ -299,7 +306,7 @@
   {/if}
 
   <fieldset class="modes">
-    <legend>Connection</legend>
+    <legend>{t('Connection')}</legend>
     {#each MODES as mode (mode.value)}
       <label class="mode" class:selected={n.mode === mode.value}>
         <input
@@ -334,8 +341,8 @@
   {#if n.mode === 'socks5'}
     <Field
       id="network-host"
-      label="Proxy host"
-      help="Host name or IP address, without socks5:// or a port."
+      label={t('Proxy host')}
+      help={t('Host name or IP address, without socks5:// or a port.')}
       error={errors['network.socks5.host']}
     >
       <input
@@ -353,7 +360,7 @@
         }}
       />
     </Field>
-    <Field id="network-port" label="Port" error={errors['network.socks5.port']}>
+    <Field id="network-port" label={t('Port')} error={errors['network.socks5.port']}>
       <input
         id="network-port"
         class="number"
@@ -370,8 +377,8 @@
     </Field>
     <Field
       id="network-user"
-      label="User name"
-      help="Leave empty if the proxy does not need one."
+      label={t('User name')}
+      help={t('Leave empty if the proxy does not need one.')}
       error={errors['network.socks5.username']}
     >
       <input
@@ -390,10 +397,14 @@
     </Field>
     <Field
       id="network-password"
-      label="Password"
+      label={t('Password')}
       help={storeAvailable
-        ? 'Stored in the system credential store, never in the settings file. With a user name and no password, traffic is blocked.'
-        : 'No system credential store is available, so passwords cannot be saved. On Linux, install and unlock GNOME Keyring or KWallet.'}
+        ? t(
+            'Stored in the system credential store, never in the settings file. With a user name and no password, traffic is blocked.',
+          )
+        : t(
+            'No system credential store is available, so passwords cannot be saved. On Linux, install and unlock GNOME Keyring or KWallet.',
+          )}
     >
       <SecretField
         id="network-password"
@@ -405,9 +416,11 @@
     </Field>
     <Field
       id="network-proxy-dns"
-      label="Resolve names through the proxy"
+      label={t('Resolve names through the proxy')}
       path="network.socks5.proxyDns"
-      help="On: the proxy looks up host names, so your DNS server never sees them. Off: TorrentPlayer looks them up and sends only addresses."
+      help={t(
+        'On: the proxy looks up host names, so your DNS server never sees them. Off: TorrentPlayer looks them up and sends only addresses.',
+      )}
     >
       <Toggle
         id="network-proxy-dns"
@@ -420,9 +433,11 @@
     </Field>
     <Field
       id="network-proxy-trackers"
-      label="Send tracker requests through the proxy"
+      label={t('Send tracker requests through the proxy')}
       path="network.socks5.proxyTrackers"
-      help="Off: trackers are not contacted at all in this mode (never directly), so fewer peers are found."
+      help={t(
+        'Off: trackers are not contacted at all in this mode (never directly), so fewer peers are found.',
+      )}
     >
       <Toggle
         id="network-proxy-trackers"
@@ -435,9 +450,11 @@
     </Field>
     <Field
       id="network-proxy-dht"
-      label="DHT through the proxy"
+      label={t('DHT through the proxy')}
       path="network.socks5.proxyDht"
-      help="Find peers through SOCKS5 UDP ASSOCIATE. Requires a proxy with UDP support; never falls back to direct traffic."
+      help={t(
+        'Find peers through SOCKS5 UDP ASSOCIATE. Requires a proxy with UDP support; never falls back to direct traffic.',
+      )}
     >
       <Toggle
         id="network-proxy-dht"
@@ -452,19 +469,23 @@
 
   <Field
     id="network-kill"
-    label="Kill switch"
-    help="Always on in the SOCKS5 and WireGuard modes: if the proxy or tunnel stops working, torrent traffic is blocked and searches are refused, never falling back to a direct connection. Traffic resumes by itself. In Direct mode, keep your VPN app's own kill switch on."
+    label={t('Kill switch')}
+    help={t(
+      "Always on in the SOCKS5 and WireGuard modes: if the proxy or tunnel stops working, torrent traffic is blocked and searches are refused, never falling back to a direct connection. Traffic resumes by itself. In Direct mode, keep your VPN app's own kill switch on.",
+    )}
   >
     <output id="network-kill" class="fixed" aria-describedby="network-kill-help">
-      {n.mode === 'direct' ? 'Not needed in Direct mode' : 'Always on'}
+      {n.mode === 'direct' ? t('Not needed in Direct mode') : t('Always on')}
     </output>
   </Field>
   <!-- Protocol encryption (network.encryption) is hidden: neither engine applies it yet. -->
   <Field
     id="network-ipv6"
-    label="IPv6"
+    label={t('IPv6')}
     path="network.ipv6"
-    help="In the SOCKS5 and WireGuard modes: Disable refuses IPv6 destinations, so IPv6 cannot leave outside the tunnel."
+    help={t(
+      'In the SOCKS5 and WireGuard modes: Disable refuses IPv6 destinations, so IPv6 cannot leave outside the tunnel.',
+    )}
   >
     <select
       id="network-ipv6"
@@ -474,15 +495,18 @@
         update('network.ipv6', (e.currentTarget as HTMLSelectElement).value);
       }}
     >
-      <option value="disable">Disable (IPv4 only)</option>
-      <option value="tunnel">Route through the tunnel</option>
+      <option value="disable">{t('Disable (IPv4 only)')}</option>
+      <option value="tunnel">{t('Route through the tunnel')}</option>
     </select>
   </Field>
   <Field
     id="network-incoming"
-    label="Accept incoming peer connections"
+    label={t('Accept incoming peer connections')}
     path="network.incomingPeers.enabled"
-    help={`More peers and better uploads. Off: TorrentPlayer only connects out, so no firewall prompt appears. ${INCOMING_HELP[n.mode]}`}
+    help={t(
+      'More peers and better uploads. Off: TorrentPlayer only connects out, so no firewall prompt appears. {help}',
+      { help: INCOMING_HELP[n.mode] },
+    )}
   >
     <Toggle
       id="network-incoming"
@@ -496,9 +520,11 @@
   {#if n.incomingPeers.enabled}
     <Field
       id="network-incoming-port"
-      label="Listening port"
+      label={t('Listening port')}
       path="network.incomingPeers.port"
-      help="TCP port, 1024–65535. 0 picks a random port each time TorrentPlayer starts; choose a fixed one to forward it on your router or VPN."
+      help={t(
+        'TCP port, 1024–65535. 0 picks a random port each time TorrentPlayer starts; choose a fixed one to forward it on your router or VPN.',
+      )}
       error={errors['network.incomingPeers.port']}
     >
       <input
@@ -519,9 +545,11 @@
     {#if n.mode === 'direct'}
       <Field
         id="network-incoming-upnp"
-        label="Forward the port with UPnP"
+        label={t('Forward the port with UPnP')}
         path="network.incomingPeers.upnp"
-        help="Asks your router to forward the port while TorrentPlayer listens (UPnP; NAT-PMP is not supported). Direct mode only: never used with a VPN or proxy."
+        help={t(
+          'Asks your router to forward the port while TorrentPlayer listens (UPnP; NAT-PMP is not supported). Direct mode only: never used with a VPN or proxy.',
+        )}
       >
         <Toggle
           id="network-incoming-upnp"
@@ -539,9 +567,11 @@
   {/if}
   <Field
     id="network-show-ip"
-    label="Show public IP in the status bar"
+    label={t('Show public IP in the status bar')}
     path="network.showPublicIp"
-    help="Asks icanhazip.com for your public IPv4 and IPv6 addresses, through the current mode, when the connection changes and every 10 minutes. Never while traffic is blocked."
+    help={t(
+      'Asks icanhazip.com for your public IPv4 and IPv6 addresses, through the current mode, when the connection changes and every 10 minutes. Never while traffic is blocked.',
+    )}
   >
     <Toggle
       id="network-show-ip"
@@ -554,21 +584,25 @@
   </Field>
   <Field
     id="network-check"
-    label="Check connection"
-    help="Asks icanhazip.com which IPv4 and IPv6 addresses it sees, through the current mode, now."
+    label={t('Check connection')}
+    help={t(
+      'Asks icanhazip.com which IPv4 and IPv6 addresses it sees, through the current mode, now.',
+    )}
   >
     <button id="network-check" type="button" disabled={checking} onclick={() => void runCheck()}>
-      {checking ? 'Checking…' : 'Check'}
+      {checking ? t('Checking…') : t('Check')}
     </button>
   </Field>
   {#if check || checkMessage}
     <p class="note" role="status">
       {#if check}
-        Public IPv4: <strong>{check.ipv4 ?? 'none'}</strong>, IPv6:
-        <strong>{check.ipv6 ?? 'none'}</strong>, through {MODE_NAMES[check.mode]}{check.mode ===
-        'direct'
-          ? ' — these are your own addresses, visible to peers'
-          : ''}. Checked with {check.service} at {time(check.checkedAtMs)}.
+        {t('Public IPv4:')} <strong>{check.ipv4 ?? t('none')}</strong>, {t('IPv6:')}
+        <strong>{check.ipv6 ?? t('none')}</strong>, {t('through {mode}', {
+          mode: MODE_NAMES[check.mode],
+        })}{check.mode === 'direct' ? t(' — these are your own addresses, visible to peers') : ''}. {t(
+          'Checked with {service} at {time}.',
+          { service: check.service, time: time(check.checkedAtMs) },
+        )}
       {:else}
         {checkMessage}
       {/if}
@@ -578,27 +612,26 @@
 
 {#if n.mode === 'wireGuard'}
   <section class="card" aria-labelledby="wireguard-title">
-    <h3 id="wireguard-title">WireGuard configuration</h3>
+    <h3 id="wireguard-title">{t('WireGuard configuration')}</h3>
     <p class="intro">
-      Import a <code>.conf</code> file from your VPN provider. TorrentPlayer connects through its
-      own WireGuard tunnel, carrying search, trackers, and peer connections. Your keys stay in the
-      system credential store. Traffic stays blocked until the server authenticates. The
-      configuration must include a <code>DNS</code> server for search and other host names.
+      {t(
+        'Import a .conf file from your VPN provider. TorrentPlayer connects through its own WireGuard tunnel, carrying search, trackers, and peer connections. Your keys stay in the system credential store. Traffic stays blocked until the server authenticates. The configuration must include a DNS server for search and other host names.',
+      )}
     </p>
     {#if wgConfigured}
       <dl class="summary">
-        {#if wg.name}<dt>Name</dt>
+        {#if wg.name}<dt>{t('Name')}</dt>
           <dd>{wg.name}</dd>{/if}
-        <dt>Endpoint</dt>
+        <dt>{t('Endpoint')}</dt>
         <dd>{wg.peerEndpoint}</dd>
-        <dt>Addresses</dt>
+        <dt>{t('Addresses')}</dt>
         <dd>{wg.addresses.join(', ') || '—'}</dd>
-        <dt>Routed</dt>
+        <dt>{t('Routed')}</dt>
         <dd>{wg.allowedIps.join(', ') || '—'}</dd>
-        <dt>Server key</dt>
+        <dt>{t('Server key')}</dt>
         <dd class="key">{wg.peerPublicKey}</dd>
-        <dt>Private key</dt>
-        <dd>{secrets?.wireGuardPrivateKey ? '••••••• stored' : 'Not stored'}</dd>
+        <dt>{t('Private key')}</dt>
+        <dd>{secrets?.wireGuardPrivateKey ? t('••••••• stored') : t('Not stored')}</dd>
       </dl>
       <button
         type="button"
@@ -606,66 +639,71 @@
         onclick={() => void retry()}
       >
         {rechecking
-          ? 'Connecting…'
+          ? t('Connecting…')
           : status?.state.kind === 'connected'
-            ? 'Check tunnel'
-            : 'Connect'}
+            ? t('Check tunnel')
+            : t('Connect')}
       </button>
       <button type="button" class="danger-quiet" onclick={() => void removeWireGuard()}>
-        Remove configuration
+        {t('Remove configuration')}
       </button>
     {/if}
 
     {#if pending}
       {@const s = pending.summary}
       <div class="preview" role="status">
-        <h4>{pending.name ?? 'Pasted configuration'}: valid</h4>
+        <h4>{t('{name}: valid', { name: pending.name ?? t('Pasted configuration') })}</h4>
         <dl class="summary">
-          <dt>Addresses</dt>
+          <dt>{t('Addresses')}</dt>
           <dd>{s.addresses.join(', ') || '—'}</dd>
           {#if s.dns.length > 0}
-            <dt>DNS</dt>
+            <dt>{t('DNS')}</dt>
             <dd>{s.dns.join(', ')}</dd>
           {/if}
           {#each s.peers as peer (peer.publicKey)}
-            <dt>Server</dt>
+            <dt>{t('Server')}</dt>
             <dd>
-              {peer.endpoint}{peer.hasPresharedKey ? ' · with a preshared key' : ''}
+              {peer.endpoint}{peer.hasPresharedKey ? t(' · with a preshared key') : ''}
             </dd>
-            <dt>Routed</dt>
+            <dt>{t('Routed')}</dt>
             <dd>{peer.allowedIps.join(', ')}</dd>
           {/each}
-          <dt>Keys</dt>
-          <dd>Not shown. Saving stores them in the system credential store.</dd>
+          <dt>{t('Keys')}</dt>
+          <dd>{t('Not shown. Saving stores them in the system credential store.')}</dd>
         </dl>
         {#if s.dns.length === 0}
           <p class="note">
-            No DNS server is configured. Add your provider's DNS address to the configuration to use
-            search and tracker host names.
+            {t(
+              "No DNS server is configured. Add your provider's DNS address to the configuration to use search and tracker host names.",
+            )}
           </p>
         {/if}
         {#if !s.routesAllTraffic}
-          <p class="note">This configuration does not route all traffic through the tunnel.</p>
+          <p class="note">
+            {t('This configuration does not route all traffic through the tunnel.')}
+          </p>
         {/if}
         {#each s.warnings as warning, i (i)}
-          <p class="note">{warning}</p>
+          <p class="note">{t(warning)}</p>
         {/each}
         <div class="actions">
           <button
             type="button"
             class="primary"
             disabled={importing || !storeAvailable}
-            onclick={() => void save()}>{importing ? 'Saving…' : 'Save configuration'}</button
+            onclick={() => void save()}>{importing ? t('Saving…') : t('Save configuration')}</button
           >
-          <button type="button" disabled={importing} onclick={cancelImport}>Cancel</button>
+          <button type="button" disabled={importing} onclick={cancelImport}>{t('Cancel')}</button>
         </div>
         {#if !storeAvailable}
-          <p class="note">No system credential store is available, so the keys cannot be saved.</p>
+          <p class="note">
+            {t('No system credential store is available, so the keys cannot be saved.')}
+          </p>
         {/if}
       </div>
     {:else}
       <div class="import">
-        <label for="wireguard-text">Paste a configuration</label>
+        <label for="wireguard-text">{t('Paste a configuration')}</label>
         <textarea
           id="wireguard-text"
           rows="5"
@@ -679,10 +717,10 @@
             class="primary"
             disabled={importing || importText.trim().length === 0}
             onclick={() => void preview(importText, null)}
-            >{importing ? 'Checking…' : 'Check configuration'}</button
+            >{importing ? t('Checking…') : t('Check configuration')}</button
           >
           <button type="button" disabled={importing} onclick={() => fileInput?.click()}>
-            Choose .conf file…
+            {t('Choose .conf file…')}
           </button>
           <input
             bind:this={fileInput}

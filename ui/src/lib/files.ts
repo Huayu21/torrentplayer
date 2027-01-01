@@ -3,6 +3,7 @@
 /** Helpers for presenting a torrent's file list. */
 
 import type { FileSummary } from './bindings/FileSummary';
+import { t } from './i18n.svelte';
 
 /** The last path component, for display. */
 export function fileName(path: string): string {
@@ -21,12 +22,27 @@ export function isPlayable(file: Pick<FileSummary, 'kind'>): boolean {
   return file.kind === 'video' || file.kind === 'audio';
 }
 
+/** Whether every playable file is audio (an album, podcast, or audiobook). */
+function allAudio(files: readonly Pick<FileSummary, 'kind'>[]): boolean {
+  const playable = files.filter(isPlayable);
+  return playable.length > 0 && playable.every((f) => f.kind === 'audio');
+}
+
 /** What to call a torrent's playable files: tracks when they are all audio, else videos. */
 export function mediaNoun(files: readonly Pick<FileSummary, 'kind'>[], count: number): string {
-  const playable = files.filter(isPlayable);
-  const audio = playable.length > 0 && playable.every((f) => f.kind === 'audio');
-  const noun = audio ? 'track' : 'video';
-  return count === 1 ? noun : `${noun}s`;
+  const audio = allAudio(files);
+  if (audio) {
+    return count === 1 ? t('track') : t('tracks');
+  }
+  return count === 1 ? t('video') : t('videos');
+}
+
+/** How many playable files, ready to drop into a sentence: `3 videos`, `1 track`. */
+export function mediaCount(files: readonly Pick<FileSummary, 'kind'>[], count: number): string {
+  if (allAudio(files)) {
+    return count === 1 ? t('{n} track', { n: count }) : t('{n} tracks', { n: count });
+  }
+  return count === 1 ? t('{n} video', { n: count }) : t('{n} videos', { n: count });
 }
 
 /** Playable files (video and audio) first, then everything else; each in natural path order. */
@@ -103,8 +119,8 @@ export function formatOf(path: string): string | null {
 /** The warning for a file the built-in player probably cannot play: `May not play here (format: AVI)`. */
 export function mayNotPlay(format: string | null): string {
   return format === null || format === ''
-    ? 'May not play here'
-    : `May not play here (format: ${format})`;
+    ? t('May not play here')
+    : t('May not play here (format: {format})', { format });
 }
 
 /** Whether a dropped or chosen file looks like a `.torrent` file. */
@@ -117,7 +133,7 @@ export async function readTorrentFile(
   file: Pick<File, 'name' | 'arrayBuffer'>,
 ): Promise<Uint8Array> {
   if (!isTorrentFile(file.name)) {
-    throw new Error('That is not a .torrent file.');
+    throw new Error(t('That is not a .torrent file.'));
   }
   return new Uint8Array(await file.arrayBuffer());
 }

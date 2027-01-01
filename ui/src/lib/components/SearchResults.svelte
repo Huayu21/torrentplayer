@@ -6,6 +6,7 @@
   import { toggled } from '../details';
   import ResultDetails from './ResultDetails.svelte';
   import { formatBytes } from '../format';
+  import { t } from '../i18n.svelte';
   import type { PreloadStatusDto, SearchResponseDto, SearchResultDto } from '../ipc';
   import {
     failedIndexerCount,
@@ -116,16 +117,23 @@
   }
 </script>
 
-<section class="results" aria-label="Search results">
+<section class="results" aria-label={t('Search results')}>
   <p class="counts">
-    {response.results.length} result{response.results.length === 1 ? '' : 's'}
+    {response.results.length === 1
+      ? t('{n} result', { n: response.results.length })
+      : t('{n} results', { n: response.results.length })}
     {#if response.excludedAdult > 0}
-      · {response.excludedAdult} adult result{response.excludedAdult === 1 ? '' : 's'} hidden
+      · {response.excludedAdult === 1
+        ? t('{n} adult result hidden', { n: response.excludedAdult })
+        : t('{n} adult results hidden', { n: response.excludedAdult })}
     {/if}
     {#if searching}
       · <span class="pending"><span class="dot" aria-hidden="true"></span>{searching}</span>
     {:else if failed > 0}
-      · {failed} of {response.indexers.length} indexers did not respond
+      · {t('{failed} of {total} indexers did not respond', {
+        failed,
+        total: response.indexers.length,
+      })}
     {/if}
   </p>
 
@@ -133,7 +141,7 @@
 
   {#if response.results.length === 0}
     {#if !searching}
-      <p class="empty">Nothing found. Try different or fewer words.</p>
+      <p class="empty">{t('Nothing found. Try different or fewer words.')}</p>
     {/if}
   {:else}
     <ul
@@ -202,14 +210,14 @@
               }}
             >
               <span class="title">
-                {#if result.bestPick}<span class="pick">Best pick</span>{/if}
+                {#if result.bestPick}<span class="pick">{t('Best pick')}</span>{/if}
                 {#if queued}
-                  <span class="queued" aria-label="In queue">
+                  <span class="queued" aria-label={t('In queue')}>
                     {queued === 'playing'
-                      ? 'Playing'
+                      ? t('Playing')
                       : queued === 'upNext'
-                        ? 'Next in queue'
-                        : 'In queue'}
+                        ? t('Next in queue')
+                        : t('In queue')}
                   </span>
                 {/if}
                 {result.title}
@@ -224,8 +232,8 @@
               <span class="source">
                 {result.indexers.join(', ')}
                 {#if !preloaded && prefetched.has(result.key)}
-                  <span class="ready" title="Torrent details fetched: playing it starts sooner"
-                    >· details ready</span
+                  <span class="ready" title={t('Torrent details fetched: playing it starts sooner')}
+                    >{t('· details ready')}</span
                   >
                 {/if}
               </span>
@@ -236,19 +244,20 @@
                 class="toggle"
                 aria-expanded={open}
                 aria-controls={detailsId(index)}
-                title={open ? 'Hide the details' : 'Show everything known about it'}
+                title={open ? t('Hide the details') : t('Show everything known about it')}
                 onclick={() => {
                   toggle(result.key);
-                }}>Details {open ? '▴' : '▾'}</button
+                }}>{t('Details')} {open ? '▴' : '▾'}</button
               >
               {#if onPlay}
                 <button
                   type="button"
                   disabled={isTorrentBusy(result.link, result.infoHash)}
-                  title="Add it and play the video now"
+                  title={t('Add it and play the video now')}
                   onclick={() => {
                     onPlay(result);
-                  }}>{isTorrentBusy(result.link, result.infoHash) ? 'Loading…' : 'Play'}</button
+                  }}
+                  >{isTorrentBusy(result.link, result.infoHash) ? t('Loading…') : t('Play')}</button
                 >
               {/if}
               {#if onQueue}
@@ -257,21 +266,23 @@
                   class="secondary"
                   disabled={queued !== null}
                   title={queued === null
-                    ? 'Add to the queue. It downloads in the background; you choose when to play it.'
-                    : 'Already in the queue'}
+                    ? t(
+                        'Add to the queue. It downloads in the background; you choose when to play it.',
+                      )
+                    : t('Already in the queue')}
                   onclick={() => {
                     onQueue(result);
-                  }}>{queued === null ? 'Queue' : 'Queued'}</button
+                  }}>{queued === null ? t('Queue') : t('Queued')}</button
                 >
               {/if}
               <button
                 type="button"
                 class:secondary={onPlay !== undefined}
                 disabled={isTorrentBusy(result.link, result.infoHash)}
-                title="Add it and choose a file"
+                title={t('Add it and choose a file')}
                 onclick={() => {
                   onAdd(result.link, result.infoHash);
-                }}>{isTorrentBusy(result.link, result.infoHash) ? 'Loading…' : 'Add'}</button
+                }}>{isTorrentBusy(result.link, result.infoHash) ? t('Loading…') : t('Add')}</button
               >
             </div>
           </div>

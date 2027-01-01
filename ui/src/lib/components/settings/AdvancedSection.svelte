@@ -9,6 +9,7 @@
     type Settings,
     type SettingsView,
   } from '../../ipc';
+  import { t } from '../../i18n.svelte';
   import Field from './Field.svelte';
   import Toggle from './Toggle.svelte';
 
@@ -82,18 +83,23 @@
       return toolsError;
     }
     if (tools === null) {
-      return 'Looking for FFmpeg…';
+      return t('Looking for FFmpeg…');
     }
-    const where = a.ffmpegDir === null ? 'on PATH' : 'in this folder';
+    const where = a.ffmpegDir === null ? t('on PATH') : t('in this folder');
     if (tools.ffprobe === null && tools.ffmpeg === null) {
-      return `FFmpeg was not found ${where}.`;
+      return t('FFmpeg was not found {where}.', { where });
     }
     const found = [tools.ffprobe && 'ffprobe', tools.ffmpeg && 'ffmpeg'].filter(Boolean);
     const missing = [!tools.ffprobe && 'ffprobe', !tools.ffmpeg && 'ffmpeg'].filter(Boolean);
     const version = (tools.ffmpeg ?? tools.ffprobe)?.version;
     return (
-      `Found ${found.join(' and ')}${version ? ` (${version})` : ''}` +
-      (missing.length > 0 ? `; ${missing.join(' and ')} was not found ${where}.` : '.')
+      t('Found {found}{version}', {
+        found: found.join(t(' and ')),
+        version: version ? ` (${version})` : '',
+      }) +
+      (missing.length > 0
+        ? t('; {missing} was not found {where}.', { missing: missing.join(t(' and ')), where })
+        : '.')
     );
   });
 
@@ -103,14 +109,18 @@
 </script>
 
 <section class="card" aria-labelledby="advanced-title">
-  <h3 id="advanced-title">Advanced</h3>
+  <h3 id="advanced-title">{t('Advanced')}</h3>
   <Field
     id="advanced-engine"
-    label="Torrent engine"
+    label={t('Torrent engine')}
     path="advanced.engine"
     help={view.engineOverride === null
-      ? "Automatic uses TorrentPlayer's streaming engine for every source; librqbit resolves magnet metadata only."
-      : `The TORRENTPLAYER_ENGINE environment variable (${view.engineOverride}) overrides this setting.`}
+      ? t(
+          "Automatic uses TorrentPlayer's streaming engine for every source; librqbit resolves magnet metadata only.",
+        )
+      : t('The TORRENTPLAYER_ENGINE environment variable ({value}) overrides this setting.', {
+          value: view.engineOverride,
+        })}
   >
     <select
       id="advanced-engine"
@@ -120,16 +130,16 @@
         update('advanced.engine', (e.currentTarget as HTMLSelectElement).value);
       }}
     >
-      <option value="auto">Automatic</option>
-      <option value="swarm">TorrentPlayer engine (torrentplayer-swarm)</option>
-      <option value="rqbit">librqbit</option>
+      <option value="auto">{t('Automatic')}</option>
+      <option value="swarm">{t('TorrentPlayer engine (torrentplayer-swarm)')}</option>
+      <option value="rqbit">{t('librqbit')}</option>
     </select>
   </Field>
   <Field
     id="advanced-debug"
-    label="Debug overlay key"
+    label={t('Debug overlay key')}
     path="advanced.debugOverlay"
-    help="Press D during playback to show stream statistics."
+    help={t('Press D during playback to show stream statistics.')}
   >
     <Toggle
       id="advanced-debug"
@@ -142,11 +152,11 @@
   </Field>
   <Field
     id="advanced-log"
-    label="Log detail"
+    label={t('Log detail')}
     path="advanced.logLevel"
     help={view.logLevelOverride
-      ? 'The RUST_LOG environment variable overrides this setting.'
-      : 'Applies immediately. Logs never contain passwords or keys.'}
+      ? t('The RUST_LOG environment variable overrides this setting.')
+      : t('Applies immediately. Logs never contain passwords or keys.')}
   >
     <select
       id="advanced-log"
@@ -157,18 +167,20 @@
         update('advanced.logLevel', (e.currentTarget as HTMLSelectElement).value);
       }}
     >
-      <option value="error">Errors only</option>
-      <option value="warn">Warnings</option>
-      <option value="info">Normal</option>
-      <option value="debug">Detailed</option>
-      <option value="trace">Everything</option>
+      <option value="error">{t('Errors only')}</option>
+      <option value="warn">{t('Warnings')}</option>
+      <option value="info">{t('Normal')}</option>
+      <option value="debug">{t('Detailed')}</option>
+      <option value="trace">{t('Everything')}</option>
     </select>
   </Field>
   <Field
     id="advanced-ffmpeg"
-    label="FFmpeg folder"
+    label={t('FFmpeg folder')}
     path="advanced.ffmpegDir"
-    help="Optional. With FFmpeg installed, TorrentPlayer finds the length of videos whose header does not give it (so buffering works for them) and shows previews on the seek bar. It reads only what is already downloaded. Empty: look on PATH."
+    help={t(
+      'Optional. With FFmpeg installed, TorrentPlayer finds the length of videos whose header does not give it (so buffering works for them) and shows previews on the seek bar. It reads only what is already downloaded. Empty: look on PATH.',
+    )}
     error={errors['advanced.ffmpegDir']}
   >
     <div class="folder">
@@ -178,7 +190,7 @@
         type="text"
         spellcheck="false"
         autocomplete="off"
-        placeholder="On PATH"
+        placeholder={t('On PATH')}
         readonly
         value={a.ffmpegDir ?? ''}
         aria-describedby="advanced-ffmpeg-help advanced-ffmpeg-status"
@@ -187,18 +199,18 @@
       <p class="status" id="advanced-ffmpeg-status" aria-live="polite">{toolsSummary}</p>
       <div class="folder-actions">
         <button type="button" disabled={picking} onclick={() => void pickFolder()}>
-          {picking ? 'Choosing…' : 'Choose folder…'}
+          {picking ? t('Choosing…') : t('Choose folder…')}
         </button>
         {#if a.ffmpegDir !== null}
           <button
             type="button"
             onclick={() => {
               usePath();
-            }}>Use PATH</button
+            }}>{t('Use PATH')}</button
           >
         {/if}
         <button type="button" disabled={checking} onclick={() => void check()}>
-          {checking ? 'Checking…' : 'Check again'}
+          {checking ? t('Checking…') : t('Check again')}
         </button>
       </div>
     </div>

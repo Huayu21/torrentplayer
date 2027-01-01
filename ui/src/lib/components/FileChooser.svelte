@@ -10,6 +10,7 @@
   import type { TorrentSummary } from '../bindings/TorrentSummary';
   import { fileName, folderOf, isPlayable, sortFiles } from '../files';
   import { formatBytes } from '../format';
+  import { t } from '../i18n.svelte';
 
   interface Props {
     torrent: TorrentSummary;
@@ -45,22 +46,25 @@
 >
   <header>
     <div class="heading">
-      <h2 id="chooser-title">Choose files</h2>
+      <h2 id="chooser-title">{t('Choose files')}</h2>
       <p class="name" title={torrent.name}>{torrent.name}</p>
     </div>
-    <button type="button" class="close" aria-label="Close" onclick={onClose}>
+    <button type="button" class="close" aria-label={t('Close')} onclick={onClose}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
     </button>
   </header>
 
   <p id="chooser-hint" class="hint">
-    Checked videos are in the queue, in this order. {queuedCount} of {videos.length} queued.
+    {t('Checked videos are in the queue, in this order. {queued} of {total} queued.', {
+      queued: queuedCount,
+      total: videos.length,
+    })}
     <button
       type="button"
       class="link"
       onclick={() => {
         onToggleAll(queuedCount < videos.length);
-      }}>{queuedCount < videos.length ? 'Queue all' : 'Remove all'}</button
+      }}>{queuedCount < videos.length ? t('Queue all') : t('Remove all')}</button
     >
   </p>
 
@@ -79,7 +83,7 @@
           <span class="text">
             <span class="file">{fileName(file.path)}</span>
             <span class="meta">
-              {#if playingIndex === file.index}<span class="state">Playing ·</span>{/if}
+              {#if playingIndex === file.index}<span class="state">{t('Playing ·')}</span>{/if}
               {formatBytes(file.length)}{folderOf(file.path) ? ` · ${folderOf(file.path)}` : ''}
             </span>
           </span>
@@ -87,8 +91,8 @@
         <button
           type="button"
           class="play"
-          title={`Play ${fileName(file.path)} now`}
-          aria-label={`Play ${fileName(file.path)} now`}
+          title={t('Play {name} now', { name: fileName(file.path) })}
+          aria-label={t('Play {name} now', { name: fileName(file.path) })}
           onclick={() => {
             onPlay(file);
           }}
@@ -100,7 +104,7 @@
   </ul>
 
   <footer>
-    <button type="button" class="done" onclick={onClose}>Done</button>
+    <button type="button" class="done" onclick={onClose}>{t('Done')}</button>
   </footer>
 </dialog>
 

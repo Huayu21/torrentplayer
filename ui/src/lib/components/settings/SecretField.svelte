@@ -11,6 +11,7 @@
     type SecretKey,
     type SecretStatus,
   } from '../../ipc';
+  import { t } from '../../i18n.svelte';
 
   interface Props {
     id: string;
@@ -81,18 +82,20 @@
           }
         }}
       />
-      <button type="submit" class="primary" disabled={busy || value.length === 0}>Save</button>
-      <button type="button" disabled={busy} onclick={cancel}>Cancel</button>
+      <button type="submit" class="primary" disabled={busy || value.length === 0}
+        >{t('Save')}</button
+      >
+      <button type="button" disabled={busy} onclick={cancel}>{t('Cancel')}</button>
     </form>
   {:else}
     <div class="secret">
-      <span class="state" class:set={isSet}>{isSet ? '••••••• set' : 'Not set'}</span>
+      <span class="state" class:set={isSet}>{isSet ? t('••••••• set') : t('Not set')}</span>
       <button {id} type="button" disabled={!available || busy} onclick={start}>
-        {isSet ? 'Replace' : 'Set'}
+        {isSet ? t('Replace') : t('Set')}
       </button>
       {#if isSet}
         <button type="button" disabled={busy} onclick={() => void run(() => clearSecret(secret))}>
-          Clear
+          {t('Clear')}
         </button>
       {/if}
     </div>

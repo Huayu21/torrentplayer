@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 <script lang="ts">
   import { onDestroy } from 'svelte';
+  import { t } from '../i18n.svelte';
 
   interface Props {
     id: string;
@@ -27,7 +28,7 @@
         copiedPath = null;
       }, 1500);
     } catch {
-      error = 'Could not copy the path. Click the location to select it, then copy it manually.';
+      error = t('Could not copy the path. Click the location to select it, then copy it manually.');
     }
   }
 
@@ -58,11 +59,11 @@
     />
     <button
       type="button"
-      aria-label={`Copy ${label.toLowerCase()} path`}
+      aria-label={t('Copy {label} path', { label: label.toLowerCase() })}
       aria-live="polite"
       onclick={() => void copy()}
     >
-      {copiedPath === path ? 'Copied' : 'Copy path'}
+      {copiedPath === path ? t('Copied') : t('Copy path')}
     </button>
   </div>
   {#if error}<p class="error" role="alert">{error}</p>{/if}

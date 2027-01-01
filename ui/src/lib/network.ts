@@ -7,6 +7,7 @@
  */
 
 import type { IncomingPeersStatus } from './bindings/IncomingPeersStatus';
+import { t } from './i18n.svelte';
 import { follow } from './follow';
 import type { NetworkModeKind } from './bindings/NetworkModeKind';
 import {
@@ -30,8 +31,8 @@ export interface NetworkSummary {
 }
 
 export const MODE_NAMES: Record<NetworkModeKind, string> = {
-  direct: 'Direct (no VPN or proxy)',
-  socks5: 'SOCKS5 proxy',
+  direct: t('Direct (no VPN or proxy)'),
+  socks5: t('SOCKS5 proxy'),
   wireGuard: 'WireGuard',
 };
 
@@ -52,16 +53,16 @@ export function hostOf(endpoint: string): string {
 export function formatUptime(ms: number): string {
   const minutes = Math.floor(Math.max(0, ms) / 60_000);
   if (minutes < 1) {
-    return 'under a minute';
+    return t('under a minute');
   }
   if (minutes < 60) {
-    return `${String(minutes)} min`;
+    return t('{n} min', { n: minutes });
   }
   const hours = Math.floor(minutes / 60);
   if (hours < 24) {
-    return `${String(hours)} h ${String(minutes % 60)} min`;
+    return t('{n} h {m} min', { n: hours, m: minutes % 60 });
   }
-  return `${String(Math.floor(hours / 24))} d ${String(hours % 24)} h`;
+  return t('{n} d {m} h', { n: Math.floor(hours / 24), m: hours % 24 });
 }
 
 function clock(ms: number): string {
@@ -84,23 +85,23 @@ export function describeNetwork(status: NetworkStatus, nowMs: number): NetworkSu
   switch (state.kind) {
     case 'direct':
       tone = 'direct';
-      label = 'Direct · no VPN';
+      label = t('Direct · no VPN');
       break;
     case 'connected':
       tone = 'protected';
-      label = `Protected · ${protectedVia(status)}`;
+      label = t('Protected · {via}', { via: protectedVia(status) });
       break;
     case 'connecting':
       tone = 'pending';
-      label = 'Connecting…';
+      label = t('Connecting…');
       break;
     case 'reconnecting':
       tone = 'pending';
-      label = 'Reconnecting…';
+      label = t('Reconnecting…');
       break;
     case 'killSwitchActive':
       tone = 'blocked';
-      label = `Kill switch: traffic blocked (${state.reason})`;
+      label = t('Kill switch: traffic blocked ({reason})', { reason: state.reason });
       break;
     case 'error':
       tone = 'blocked';
@@ -108,26 +109,30 @@ export function describeNetwork(status: NetworkStatus, nowMs: number): NetworkSu
       // a settings change (the removed VPN adapter mode).
       label =
         status.mode === 'direct'
-          ? `Traffic blocked: ${state.reason}`
-          : `Network error: ${state.reason}`;
+          ? t('Traffic blocked: {reason}', { reason: state.reason })
+          : t('Network error: {reason}', { reason: state.reason });
       break;
     case 'disconnected':
       tone = 'blocked';
-      label = 'Network stopped · traffic blocked';
+      label = t('Network stopped · traffic blocked');
       break;
   }
 
-  const details = [`Mode: ${MODE_NAMES[status.mode]}`];
+  const details = [t('Mode: {mode}', { mode: MODE_NAMES[status.mode] })];
   if (status.endpoint !== null) {
-    details.push(`Endpoint: ${status.endpoint}`);
+    details.push(t('Endpoint: {endpoint}', { endpoint: status.endpoint }));
   }
   if (status.connectedSinceMs !== null) {
-    details.push(`Connected for ${formatUptime(nowMs - status.connectedSinceMs)}`);
+    details.push(
+      t('Connected for {duration}', {
+        duration: formatUptime(nowMs - status.connectedSinceMs),
+      }),
+    );
   }
   if (status.killSwitchEngaged) {
-    details.push('Kill switch: torrent traffic is blocked until the connection works.');
+    details.push(t('Kill switch: torrent traffic is blocked until the connection works.'));
   } else if (status.mode !== 'direct' && !status.udpAllowed) {
-    details.push('DHT and UDP trackers are off in this mode.');
+    details.push(t('DHT and UDP trackers are off in this mode.'));
   }
   const recent = status.events.slice(-TOOLTIP_EVENTS).reverse();
   if (recent.length > 0) {
@@ -150,11 +155,11 @@ export function pausedMessage(status: NetworkStatus | null): string | null {
     return null;
   }
   if (status.state.kind === 'connecting') {
-    return 'Connecting to the VPN or proxy…';
+    return t('Connecting to the VPN or proxy…');
   }
   return status.mode === 'direct'
-    ? 'Traffic blocked — choose a connection in Settings → Network & VPN'
-    : 'VPN/proxy disconnected — downloads blocked until it reconnects';
+    ? t('Traffic blocked — choose a connection in Settings → Network & VPN')
+    : t('VPN/proxy disconnected — downloads blocked until it reconnects');
 }
 
 /**
@@ -166,8 +171,10 @@ export function queueBlockedNotice(status: NetworkStatus | null): string | null 
     return null;
   }
   return status.mode === 'direct'
-    ? 'Downloads are blocked until you choose a connection in Network & VPN settings.'
-    : 'Downloads are blocked: the VPN or proxy is not connected. They continue by themselves when it reconnects.';
+    ? t('Downloads are blocked until you choose a connection in Network & VPN settings.')
+    : t(
+        'Downloads are blocked: the VPN or proxy is not connected. They continue by themselves when it reconnects.',
+      );
 }
 
 /**
@@ -201,13 +208,14 @@ export function describePublicIp(
 ): { short: string; details: string[] } {
   const ago = Math.max(0, Math.round((nowMs - ip.checkedAtMs) / 60_000));
   const show = (address: string | null): string =>
-    address === null ? 'none' : hidden ? maskIp(address) : address;
+    address === null ? t('none') : hidden ? maskIp(address) : address;
+  const when = ago === 0 ? t('just now') : t('{n} min ago', { n: ago });
   return {
     short: show(ip.ipv4 ?? ip.ipv6 ?? ip.ip),
     details: [
-      `Public IPv4: ${show(ip.ipv4)}`,
-      `Public IPv6: ${show(ip.ipv6)}`,
-      `Checked ${ago === 0 ? 'just now' : `${String(ago)} min ago`} via ${ip.service}`,
+      t('Public IPv4: {address}', { address: show(ip.ipv4) }),
+      t('Public IPv6: {address}', { address: show(ip.ipv6) }),
+      t('Checked {when} via {service}', { when, service: ip.service }),
     ],
   };
 }
@@ -225,12 +233,15 @@ export function followPublicIp(onIp: (ip: PublicIp | null) => void): () => void 
  * may need to do for peers to reach it.
  */
 export const INCOMING_HELP: Record<NetworkModeKind, string> = {
-  direct:
+  direct: t(
     'Listens on every network interface, so your firewall may ask to allow TorrentPlayer. Behind a router, forward the port or turn on UPnP.',
-  socks5:
+  ),
+  socks5: t(
     'Not available with a SOCKS5 proxy: it cannot accept incoming connections, so TorrentPlayer does not listen at all in this mode.',
-  wireGuard:
+  ),
+  wireGuard: t(
     'Listens only inside the WireGuard tunnel, never on your own networks. Peers reach it only if your VPN provider forwards this port to your tunnel address.',
+  ),
 };
 
 /** Whether every address is a wildcard (`0.0.0.0:6881`, `[::]:6881`). */
@@ -242,20 +253,24 @@ function everyInterface(addresses: string[]): boolean {
 export function describeIncoming(status: IncomingPeersStatus): string {
   switch (status.kind) {
     case 'off':
-      return 'Off';
+      return t('Off');
     case 'idle':
-      return `Not listening: ${status.reason}`;
+      return t('Not listening: {reason}', { reason: t(status.reason) });
     case 'paused':
-      return 'Closed while traffic is blocked';
+      return t('Closed while traffic is blocked');
     case 'unsupported':
-      return `Not available: ${status.reason}`;
+      return t('Not available: {reason}', { reason: t(status.reason) });
     case 'failed':
-      return `Could not open the port: ${status.reason}`;
+      return t('Could not open the port: {reason}', { reason: t(status.reason) });
     case 'listening': {
       const where = everyInterface(status.addresses)
-        ? 'all interfaces'
+        ? t('all interfaces')
         : status.addresses.join(', ');
-      return `Listening on port ${String(status.port)} (${where})${status.upnp ? ' · UPnP requested' : ''}`;
+      return t('Listening on port {port} ({where}){upnp}', {
+        port: status.port,
+        where,
+        upnp: status.upnp ? t(' · UPnP requested') : '',
+      });
     }
   }
 }

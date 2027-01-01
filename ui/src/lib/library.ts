@@ -4,6 +4,7 @@
 
 import { listen } from '@tauri-apps/api/event';
 import { formatClock } from './format';
+import { t } from './i18n.svelte';
 import {
   LIBRARY_CHANGED_EVENT,
   LIBRARY_REMOVED_EVENT,
@@ -69,13 +70,13 @@ export function watchedFraction(item: LibraryItem): number {
 /** Short queue label for saved watch progress. */
 export function watchedLabel(item: LibraryItem | null | undefined): string | null {
   if (item?.completed === true) {
-    return 'Watched';
+    return t('Watched');
   }
   if (item === null || item === undefined || item.positionSecs < 10) {
     return null;
   }
   const percent = Math.floor(watchedFraction(item) * 100);
-  return item.durationSecs === null ? 'Started' : `${String(percent)}% watched`;
+  return item.durationSecs === null ? t('Started') : t('{percent}% watched', { percent });
 }
 
 /** Position worth offering to resume, matching the backend's safety thresholds. */
@@ -103,7 +104,7 @@ export function resumeStart(saved: number | null): { startAt: number; chip: stri
   if (saved === null || !Number.isFinite(saved) || saved <= 0) {
     return { startAt: 0, chip: null };
   }
-  return { startAt: saved, chip: `Continuing from ${formatClock(saved)}` };
+  return { startAt: saved, chip: t('Continuing from {time}', { time: formatClock(saved) }) };
 }
 
 export interface LibraryCourse {

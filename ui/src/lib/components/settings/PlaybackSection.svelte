@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 <script lang="ts">
+  import { t } from '../../i18n.svelte';
   import type { Settings } from '../../ipc';
   import Field from './Field.svelte';
   import Toggle from './Toggle.svelte';
@@ -20,12 +21,12 @@
 </script>
 
 <section class="card" aria-labelledby="playback-title">
-  <h3 id="playback-title">Playback</h3>
+  <h3 id="playback-title">{t('Playback')}</h3>
   <Field
     id="playback-speed"
-    label="Default speed"
+    label={t('Default speed')}
     path="playback.defaultSpeed"
-    help="The speed new videos and tracks start at."
+    help={t('The speed new videos and tracks start at.')}
     error={errors['playback.defaultSpeed']}
   >
     <select
@@ -42,9 +43,9 @@
   </Field>
   <Field
     id="playback-resume"
-    label="Resume where I left off"
+    label={t('Resume where I left off')}
     path="playback.resumePosition"
-    help="Reopening a video or track continues from the last position."
+    help={t('Reopening a video or track continues from the last position.')}
   >
     <Toggle
       id="playback-resume"
@@ -57,9 +58,11 @@
   </Field>
   <Field
     id="playback-subtitles"
-    label="Show subtitles automatically"
+    label={t('Show subtitles automatically')}
     path="playback.subtitlesByDefault"
-    help="Turns on subtitles in your system language when a video has them. C turns subtitles on or off while watching."
+    help={t(
+      'Turns on subtitles in your system language when a video has them. C turns subtitles on or off while watching.',
+    )}
   >
     <Toggle
       id="playback-subtitles"
@@ -72,9 +75,11 @@
   </Field>
   <Field
     id="playback-thumbnails"
-    label="Seek bar previews"
+    label={t('Seek bar previews')}
     path="playback.seekThumbnails"
-    help="Shows a frame of the video where you point at the seek bar, for the parts already downloaded. Needs FFmpeg (Advanced)."
+    help={t(
+      'Shows a frame of the video where you point at the seek bar, for the parts already downloaded. Needs FFmpeg (Advanced).',
+    )}
   >
     <Toggle
       id="playback-thumbnails"

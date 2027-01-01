@@ -13,6 +13,7 @@
    * until it is dismissed.
    */
   import { onMount } from 'svelte';
+  import { t } from '../i18n.svelte';
   import { errorMessage, type NetworkStatus, type PublicIp } from '../ipc';
   import { describeNetwork, describePublicIp, followNetwork, followPublicIp } from '../network';
   import type { NetworkHold } from '../bindings/NetworkHold';
@@ -89,7 +90,7 @@
         closeHint();
       })
       .catch((reason: unknown) => {
-        hintError = `The setting could not be saved: ${errorMessage(reason)}`;
+        hintError = t('The setting could not be saved: {error}', { error: errorMessage(reason) });
       });
   }
 
@@ -100,7 +101,9 @@
         hold = null;
       })
       .catch((reason: unknown) => {
-        removedError = `The setting could not be saved: ${errorMessage(reason)}`;
+        removedError = t('The setting could not be saved: {error}', {
+          error: errorMessage(reason),
+        });
       });
   }
 
@@ -115,7 +118,7 @@
       : [
           ...summary.details,
           ...(address ? ['', ...address.details] : []),
-          ...(onOpen ? ['', 'Click for network settings'] : []),
+          ...(onOpen ? ['', t('Click for network settings')] : []),
         ].join('\n'),
   );
 
@@ -149,8 +152,8 @@
       type="button"
       class="eye"
       aria-pressed={revealed}
-      aria-label={revealed ? 'Hide public IP address' : 'Show public IP address'}
-      title={revealed ? 'Hide IP address' : 'Show IP address'}
+      aria-label={revealed ? t('Hide public IP address') : t('Show public IP address')}
+      title={revealed ? t('Hide IP address') : t('Show IP address')}
       onclick={toggleReveal}
     >
       {#if revealed}
@@ -237,7 +240,7 @@
           } else {
             hintOpen = true;
           }
-        }}>VPN recommended</button
+        }}>{t('VPN recommended')}</button
       >
       {#if hintOpen}
         <div
@@ -264,7 +267,10 @@
       type="button"
       class="network {summary.tone}"
       title={tooltip}
-      aria-label={`${summary.label}${address && revealed ? `. Public address ${address.short}` : ''}. Network settings`}
+      aria-label={t('{label}{address}. Network settings', {
+        label: summary.label,
+        address: address && revealed ? t('. Public address {ip}', { ip: address.short }) : '',
+      })}
       onpointerenter={refresh}
       onfocus={refresh}
       onclick={onOpen}

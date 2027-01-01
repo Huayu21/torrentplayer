@@ -7,6 +7,7 @@
     thumbnailTime,
     type ThumbnailSource,
   } from '../seekbar';
+  import { t } from '../i18n.svelte';
   import DownloadedChunks from './DownloadedChunks.svelte';
 
   interface Props {
@@ -121,11 +122,14 @@
   class:dragging={drag !== null}
   role="slider"
   tabindex="-1"
-  aria-label="Seek"
+  aria-label={t('Seek')}
   aria-valuemin={0}
   aria-valuemax={known ? Math.round(duration) : 0}
   aria-valuenow={Math.round(currentTime)}
-  aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
+  aria-valuetext={t('{current} of {total}', {
+    current: formatTime(currentTime),
+    total: formatTime(duration),
+  })}
   onpointerdown={down}
   onpointermove={move}
   onpointerup={up}

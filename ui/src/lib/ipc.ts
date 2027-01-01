@@ -9,6 +9,7 @@
  */
 
 import { invoke } from '@tauri-apps/api/core';
+import { locale, t } from './i18n.svelte';
 import type { AppInfo } from './bindings/AppInfo';
 import type { ConvertedStream } from './bindings/ConvertedStream';
 import type { DevAutoplay } from './bindings/DevAutoplay';
@@ -157,22 +158,77 @@ export function isIpcError(value: unknown): value is IpcError {
 
 /** What to add to network errors so they say what happened and what to do. */
 const ERROR_HINTS: Partial<Record<IpcError['kind'], string>> = {
-  'kill-switch':
+  'kill-switch': t(
     'Nothing was sent. Traffic resumes by itself when the VPN or proxy works again (see Settings → Network & VPN).',
-  'network-unavailable':
+  ),
+  'network-unavailable': t(
     'Check your internet connection, or the VPN or proxy in Settings → Network & VPN.',
+  ),
 };
+
+/**
+ * Backend sentences that carry a detail (a field name, a reason, a count). The Chinese template
+ * fills `{1}`, `{2}`… from the captured parts, each translated too when the catalog knows it.
+ * Fixed sentences need no pattern: they are looked up in the catalog as they are.
+ */
+const BACKEND_PATTERNS: readonly (readonly [RegExp, string])[] = [
+  [/^([a-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)+): (.+)$/s, '{1}：{2}'],
+  [/^This torrent was refused because (.+)\.$/s, '此种子已被拒绝：{1}。'],
+  [/^This is not a valid \.torrent file \((.+)\)\.$/s, '这不是有效的 .torrent 文件（{1}）。'],
+  [/^This WireGuard configuration is invalid: (.+)\.$/s, '此 WireGuard 配置无效：{1}。'],
+  [
+    /^This configuration has (\d+) \[Peer\] sections; TorrentPlayer supports exactly one\.$/s,
+    '此配置包含 {1} 个 [Peer] 段；TorrentPlayer 仅支持一个。',
+  ],
+  [/^Traffic is blocked by the kill switch: (.+)\.$/s, '流量已被断网开关阻断：{1}。'],
+  [/^Could not reach the proxy: (.+)\.$/s, '无法连接代理：{1}。'],
+  [/^Proxy: (.+)\.$/s, '代理：{1}。'],
+  [/^Network interface unavailable: (.+)\.$/s, '网络接口不可用：{1}。'],
+  [/^The SOCKS5 protocol was violated: (.+)\.$/s, 'SOCKS5 协议被违反：{1}。'],
+  [/^Could not configure the HTTP proxy: (.+)\.$/s, '无法配置 HTTP 代理：{1}。'],
+  [/^Connection check failed: (.+)\.$/s, '连接检查失败：{1}。'],
+  [/^Could not download the \.torrent file: (.+)$/s, '无法下载 .torrent 文件：{1}'],
+  [
+    /^The search service returned an unexpected response \(HTTP (\d+)\)\.$/s,
+    '搜索服务返回了意外的响应（HTTP {1}）。',
+  ],
+  [/^could not start search: (.+)$/s, '无法开始搜索：{1}'],
+  [/^the path contains a relative component \((.+)\)$/s, '路径包含相对路径段（{1}）'],
+  [/^a path component contains a forbidden character \((.+)\)$/s, '路径段包含不允许的字符（{1}）'],
+  [/^a path component ends with a dot or space \((.+)\)$/s, '路径段以点或空格结尾（{1}）'],
+  [/^a path component is a reserved device name \((.+)\)$/s, '路径段是系统保留的设备名（{1}）'],
+];
+
+/** Translates a message the backend wrote, including the sentences that embed a detail. */
+function backendMessage(message: string): string {
+  const exact = t(message);
+  if (exact !== message || locale() !== 'zh-CN') {
+    return exact;
+  }
+  for (const [pattern, template] of BACKEND_PATTERNS) {
+    const match = pattern.exec(message);
+    if (match) {
+      const vars: Record<string, string> = {};
+      for (const [index, part] of match.slice(1).entries()) {
+        vars[String(index + 1)] = t(part);
+      }
+      return t(template, vars);
+    }
+  }
+  return message;
+}
 
 /** A user-facing message for any rejection from an IPC call. */
 export function errorMessage(reason: unknown): string {
   if (isIpcError(reason)) {
     const hint = ERROR_HINTS[reason.kind];
-    return hint === undefined ? reason.message : `${reason.message} ${hint}`;
+    const message = backendMessage(reason.message);
+    return hint === undefined ? message : `${message} ${hint}`;
   }
   if (reason instanceof Error) {
     return reason.message;
   }
-  return typeof reason === 'string' ? reason : 'Something went wrong.';
+  return typeof reason === 'string' ? t(reason) : t('Something went wrong.');
 }
 
 // --- Search -------------------------------------------------------------------------------

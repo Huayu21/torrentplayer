@@ -14,6 +14,7 @@
 import type { CueDto } from './bindings/CueDto';
 import type { StreamSubtitles } from './bindings/StreamSubtitles';
 import type { SubtitleCues } from './bindings/SubtitleCues';
+import { t } from './i18n.svelte';
 
 export type { CueDto, StreamSubtitles, SubtitleCues };
 
@@ -55,7 +56,7 @@ export function subtitleOptions(
     return {
       id: `file:${String(f.fileIndex)}`,
       label: f.label,
-      detail: tooLarge ? 'too large to load' : f.label === f.fileName ? null : f.fileName,
+      detail: tooLarge ? t('too large to load') : f.label === f.fileName ? null : f.fileName,
       language: f.language ?? '',
       group: f.matched ? 'video' : 'other',
       enabled: !tooLarge,
@@ -65,7 +66,7 @@ export function subtitleOptions(
   const loaded = locals.map((l): SubtitleOption => ({
     id: l.id,
     label: l.name,
-    detail: 'from this computer',
+    detail: t('from this computer'),
     language: '',
     group: 'local',
     enabled: true,
@@ -74,7 +75,7 @@ export function subtitleOptions(
   const embedded = (list?.embedded ?? []).map((e, i): SubtitleOption => ({
     id: `embedded:${String(i)}`,
     label: e.label,
-    detail: e.text ? 'embedded, not supported yet' : 'picture subtitles, not supported',
+    detail: e.text ? t('embedded, not supported yet') : t('picture subtitles, not supported'),
     language: e.language ?? '',
     group: 'embedded',
     enabled: false,
@@ -96,8 +97,8 @@ export function subtitleGroups(
     options.filter((o) => groups.includes(o.group));
   return [
     { title: null, options: of('video', 'local') },
-    { title: 'Other subtitles in this torrent', options: of('other') },
-    { title: 'Embedded in the video', options: of('embedded') },
+    { title: t('Other subtitles in this torrent'), options: of('other') },
+    { title: t('Embedded in the video'), options: of('embedded') },
   ].filter((g) => g.options.length > 0);
 }
 
@@ -228,10 +229,10 @@ export function addCues(
 export function checkSubtitleFile(file: Pick<File, 'name' | 'size'>): string | null {
   const ext = file.name.toLowerCase().split('.').pop() ?? '';
   if (!SUBTITLE_ACCEPT.split(',').includes(`.${ext}`)) {
-    return 'Choose an SRT, WebVTT, ASS, or SSA subtitle file.';
+    return t('Choose an SRT, WebVTT, ASS, or SSA subtitle file.');
   }
   if (file.size > MAX_SUBTITLE_BYTES) {
-    return 'That subtitle file is larger than 5 MiB.';
+    return t('That subtitle file is larger than 5 MiB.');
   }
   return null;
 }
@@ -241,5 +242,5 @@ export function checkSubtitleFile(file: Pick<File, 'name' | 'size'>): string | n
  * file…"), or null.
  */
 export function subtitleMenuNote(options: readonly SubtitleOption[]): string | null {
-  return options.length === 0 ? 'No subtitles in this torrent' : null;
+  return options.length === 0 ? t('No subtitles in this torrent') : null;
 }

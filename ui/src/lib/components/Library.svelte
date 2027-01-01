@@ -2,6 +2,7 @@
 <script lang="ts">
   import type { LibraryItem } from '../bindings/LibraryItem';
   import { formatBytes } from '../format';
+  import { t } from '../i18n.svelte';
   import { groupLibrary, resumePosition, watchedFraction, watchedLabel } from '../library';
   import { formatTime } from '../seekbar';
   import { errorMessage } from '../ipc';
@@ -37,13 +38,16 @@
 
   function progress(item: LibraryItem): string {
     const saved = watchedLabel(item);
-    if (saved === 'Watched') {
+    if (saved === t('Watched')) {
       return saved;
     }
     if (item.durationSecs !== null) {
-      return `${formatTime(item.positionSecs)} of ${formatTime(item.durationSecs)}`;
+      return t('{current} of {total}', {
+        current: formatTime(item.positionSecs),
+        total: formatTime(item.durationSecs),
+      });
     }
-    return saved ?? 'Not started';
+    return saved ?? t('Not started');
   }
 
   function lastWatched(item: LibraryItem): string {
@@ -59,11 +63,13 @@
 <section class="library" aria-labelledby="library-heading">
   <header>
     <div>
-      <h2 id="library-heading" tabindex="-1">Library</h2>
-      <p>Continue what you were watching, grouped by torrent.</p>
+      <h2 id="library-heading" tabindex="-1">{t('Library')}</h2>
+      <p>{t('Continue what you were watching, grouped by torrent.')}</p>
     </div>
     {#if items.length > 0}<span class="count"
-        >{items.length} {items.length === 1 ? 'item' : 'items'}</span
+        >{items.length === 1
+          ? t('{n} item', { n: items.length })
+          : t('{n} items', { n: items.length })}</span
       >{/if}
   </header>
 
@@ -74,8 +80,8 @@
           d="M5 4.5h11.5A2.5 2.5 0 0 1 19 7v12H7a2 2 0 0 1-2-2V4.5Zm2 14.5a2 2 0 0 1 2-2h10M9 8h6M9 11.5h5"
         /></svg
       >
-      <h3>Nothing watched yet</h3>
-      <p>Videos and tracks appear here when you open them.</p>
+      <h3>{t('Nothing watched yet')}</h3>
+      <p>{t('Videos and tracks appear here when you open them.')}</p>
     </div>
   {:else}
     <div class="courses">
@@ -87,19 +93,22 @@
               type="button"
               class="remove"
               disabled={removing !== null || course.items.some(isBusy)}
-              aria-label={`Remove ${course.name} from the library and delete its downloads`}
+              aria-label={t('Remove {name} from the library and delete its downloads', {
+                name: course.name,
+              })}
               aria-expanded={confirming === course.key}
               onclick={() => {
                 confirming = course.key;
                 removeError = null;
-              }}>Remove torrent</button
+              }}>{t('Remove torrent')}</button
             >
           </div>
           {#if confirming === course.key}
             <div class="confirm" role="group" aria-labelledby={`remove-${course.key}`}>
               <p id={`remove-${course.key}`}>
-                Remove this torrent from the library and queue and permanently delete all its
-                downloaded files? Playback of this torrent will stop.
+                {t(
+                  'Remove this torrent from the library and queue and permanently delete all its downloaded files? Playback of this torrent will stop.',
+                )}
               </p>
               <div class="confirm-actions">
                 <button
@@ -108,7 +117,7 @@
                   disabled={removing !== null}
                   onclick={() => void remove(course.key)}
                 >
-                  {removing === course.key ? 'Removing…' : 'Remove and delete downloads'}
+                  {removing === course.key ? t('Removing…') : t('Remove and delete downloads')}
                 </button>
                 <button
                   type="button"
@@ -116,7 +125,7 @@
                   onclick={() => {
                     confirming = null;
                     removeError = null;
-                  }}>Cancel</button
+                  }}>{t('Cancel')}</button
                 >
               </div>
               {#if removeError}<p class="error" role="alert">{removeError}</p>{/if}
@@ -150,7 +159,7 @@
                     <span
                       class="bar"
                       role="progressbar"
-                      aria-label={`Watched ${item.title}`}
+                      aria-label={t('Watched {title}', { title: item.title })}
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-valuenow={Math.floor(fraction * 100)}
@@ -159,12 +168,12 @@
                   </span>
                   <span class="action"
                     >{isBusy(item)
-                      ? 'Opening…'
+                      ? t('Opening…')
                       : item.completed
-                        ? 'Play again'
+                        ? t('Play again')
                         : resumePosition(item) !== null
-                          ? 'Continue'
-                          : 'Play'}</span
+                          ? t('Continue')
+                          : t('Play')}</span
                   >
                 </button>
               </li>

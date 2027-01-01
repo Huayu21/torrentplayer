@@ -9,6 +9,7 @@
 import type { NetworkMode } from './bindings/NetworkMode';
 import type { NetworkSettings } from './bindings/NetworkSettings';
 import { follow } from './follow';
+import { t } from './i18n.svelte';
 import {
   SEEDING_STARTED_EVENT,
   SETTINGS_CHANGED_EVENT,
@@ -19,8 +20,9 @@ import {
 } from './ipc';
 
 /** One sentence. It recommends privacy, and says nothing about what is legal. */
-export const VPN_HINT =
-  "Everyone downloading the same torrent can see your IP address, so a VPN is recommended when downloading or sharing: connect your VPN app (for example Windscribe) first, or use the WireGuard mode with your provider's WireGuard configuration.";
+export const VPN_HINT = t(
+  "Everyone downloading the same torrent can see your IP address, so a VPN is recommended when downloading or sharing: connect your VPN app (for example Windscribe) first, or use the WireGuard mode with your provider's WireGuard configuration.",
+);
 
 /** The blog post on VPNs for torrenting. */
 export const VPN_POST_URL = 'https://torrentplayer.io/blog/vpn-for-torrenting/';

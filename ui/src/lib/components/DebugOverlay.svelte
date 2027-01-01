@@ -2,6 +2,7 @@
 <script lang="ts">
   import type { StreamStats } from '../bindings/StreamStats';
   import { formatBytes, formatMillis, formatPercent, formatRate } from '../format';
+  import { t } from '../i18n.svelte';
 
   interface Props {
     /** The player's latest stats (it polls once a second; the overlay does not poll itself). */
@@ -13,39 +14,46 @@
   let { stats, error }: Props = $props();
 </script>
 
-<aside class="overlay" aria-label="Streaming debug overlay">
-  <div class="title">Debug (D to hide)</div>
+<aside class="overlay" aria-label={t('Streaming debug overlay')}>
+  <div class="title">{t('Debug (D to hide)')}</div>
   {#if error}
     <div class="row error">{error}</div>
   {/if}
   {#if stats}
     <dl>
-      <dt>state</dt>
+      <dt>{t('state')}</dt>
       <dd>{stats.state}{stats.engine ? ` · ${stats.engine}` : ''}</dd>
-      <dt>down / up</dt>
+      <dt>{t('down / up')}</dt>
       <dd>{formatRate(stats.downloadBps)} / {formatRate(stats.uploadBps)}</dd>
-      <dt>peers</dt>
+      <dt>{t('peers')}</dt>
       <dd>
-        {stats.peersLive} live · {stats.peersConnecting} connecting · {stats.peersSeen} seen
+        {t('{live} live · {connecting} connecting · {seen} seen', {
+          live: stats.peersLive,
+          connecting: stats.peersConnecting,
+          seen: stats.peersSeen,
+        })}
       </dd>
-      <dt>file</dt>
+      <dt>{t('file')}</dt>
       <dd>
-        {formatPercent(stats.fileDownloaded, stats.fileLength)} of {formatBytes(stats.fileLength)}
+        {t('{percent} of {size}', {
+          percent: formatPercent(stats.fileDownloaded, stats.fileLength),
+          size: formatBytes(stats.fileLength),
+        })}
       </dd>
-      <dt>buffered</dt>
+      <dt>{t('buffered')}</dt>
       <dd>
         {formatBytes(stats.bufferedBytes)}{stats.bufferedSecs === null
           ? ''
           : ` · ${stats.bufferedSecs.toFixed(1)} s`}
       </dd>
-      <dt>server 1st byte</dt>
+      <dt>{t('server 1st byte')}</dt>
       <dd>{formatMillis(stats.serverFirstByteMs)}</dd>
-      <dt>first frame</dt>
+      <dt>{t('first frame')}</dt>
       <dd>{formatMillis(stats.firstFrameMs)}</dd>
-      <dt>last seek</dt>
-      <dd>{formatMillis(stats.lastSeekMs)} ({stats.seeks} seeks)</dd>
+      <dt>{t('last seek')}</dt>
+      <dd>{formatMillis(stats.lastSeekMs)} {t('({n} seeks)', { n: stats.seeks })}</dd>
     </dl>
-    <div class="pieces" aria-label="Piece map">
+    <div class="pieces" aria-label={t('Piece map')}>
       {#each stats.pieceMap as cell, i (i)}
         <span style:opacity={(0.08 + (cell / 255) * 0.92).toFixed(2)}></span>
       {/each}
@@ -58,7 +66,7 @@
       </div>
     {/if}
   {:else if !error}
-    <div class="row">Loading…</div>
+    <div class="row">{t('Loading…')}</div>
   {/if}
 </aside>
 

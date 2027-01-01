@@ -4,6 +4,7 @@
    * The app's main navigation: a narrow rail at the left, always present (except in
    * fullscreen). Back and forward at the top, the views in the middle, Settings at the bottom.
    */
+  import { t } from '../i18n.svelte';
   import type { ViewName } from '../nav';
 
   interface Props {
@@ -44,49 +45,49 @@
   const items: Item[] = $derived([
     {
       view: 'search',
-      label: 'Search',
-      title: 'Search (Ctrl+F)',
+      label: t('Search'),
+      title: t('Search (Ctrl+F)'),
       disabled: false,
       icon: 'M10.5 4.5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM15 15l5 5',
     },
     {
       view: 'open',
-      label: 'Open',
-      title: 'Open a link or .torrent file (Ctrl+O)',
+      label: t('Open'),
+      title: t('Open a link or .torrent file (Ctrl+O)'),
       disabled: false,
       icon: 'M3.5 7.5V18a1 1 0 0 0 1 1h15a1 1 0 0 0 1-1V9.5a1 1 0 0 0-1-1h-8l-2-2.5h-5a1 1 0 0 0-1 1z',
     },
     {
       view: 'library',
-      label: 'Library',
-      title: 'Library and watch progress',
+      label: t('Library'),
+      title: t('Library and watch progress'),
       disabled: false,
       icon: 'M5 4.5h11.5A2.5 2.5 0 0 1 19 7v12H7a2 2 0 0 1-2-2V4.5ZM7 19a2 2 0 0 1 2-2h10M9 8h6M9 11.5h5',
     },
     {
       view: 'torrent',
-      label: 'Files',
-      title: hasTorrent ? 'Files of the last opened torrent' : 'Files (open a torrent first)',
+      label: t('Files'),
+      title: hasTorrent ? t('Files of the last opened torrent') : t('Files (open a torrent first)'),
       disabled: !hasTorrent,
       icon: 'M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01',
     },
     {
       view: 'player',
-      label: 'Queue',
-      title: playing ? 'Back to the video and its queue' : 'The queue',
+      label: t('Queue'),
+      title: playing ? t('Back to the video and its queue') : t('The queue'),
       disabled: false,
       icon: 'M4.5 5h15a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM10 9v6l5-3z',
     },
   ]);
 </script>
 
-<nav class="rail" aria-label="Main">
+<nav class="rail" aria-label={t('Main')}>
   <div class="history">
     <button
       type="button"
       class="step"
-      aria-label="Back"
-      title="Back (Alt+←)"
+      aria-label={t('Back')}
+      title={t('Back (Alt+←)')}
       disabled={!canBack}
       onclick={onBack}
     >
@@ -95,8 +96,8 @@
     <button
       type="button"
       class="step"
-      aria-label="Forward"
-      title="Forward (Alt+→)"
+      aria-label={t('Forward')}
+      title={t('Forward (Alt+→)')}
       disabled={!canForward}
       onclick={onForward}
     >
@@ -130,7 +131,7 @@
           <span class="label">
             {item.label}
             {#if item.view === 'player' && upcoming > 0}
-              <span class="sr-only">, {upcoming} to play in the queue</span>
+              <span class="sr-only">{t(', {n} to play in the queue', { n: upcoming })}</span>
             {/if}
           </span>
         </button>
@@ -143,7 +144,7 @@
     class="item settings"
     class:active={current === 'settings'}
     aria-current={current === 'settings' ? 'page' : undefined}
-    title="Settings (Ctrl+,)"
+    title={t('Settings (Ctrl+,)')}
     onclick={() => {
       onNavigate('settings');
     }}
@@ -156,7 +157,7 @@
         />
       </svg>
     </span>
-    <span class="label">Settings</span>
+    <span class="label">{t('Settings')}</span>
   </button>
 </nav>
 

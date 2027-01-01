@@ -34,6 +34,7 @@
     type ItemDownload,
   } from '../downloads';
   import { formatBytes, formatRate } from '../format';
+  import { t } from '../i18n.svelte';
   import { libraryKey, watchedLabel } from '../library';
   import {
     nextItem,
@@ -117,7 +118,7 @@
 
   /** Pause transfers: the pause bars beside an up and down arrow (unlike the video's pause). */
   const PAUSE_TRANSFERS = 'M6 6v10M10 6v10M17 5v14M14.5 7.5 17 5l2.5 2.5M14.5 16.5 17 19l2.5-2.5';
-  const PLAYING_PAUSE_TITLE = "Playing now: use the player's controls";
+  const PLAYING_PAUSE_TITLE = t("Playing now: use the player's controls");
 
   type Node =
     | { kind: 'group'; id: string; group: QueueGroup; g: number }
@@ -252,7 +253,7 @@
 
   function rowLabel(group: QueueGroup, row: TreeRow): string | null {
     if (isPlaying(group, row) && playbackPaused) {
-      return 'Paused';
+      return t('Paused');
     }
     return queueRowLabel({
       playing: isPlaying(group, row),
@@ -287,7 +288,7 @@
       return;
     }
     onRemoveGroup(group.key);
-    announcement = `${groupName(group)} removed from the queue`;
+    announcement = t('{name} removed from the queue', { name: groupName(group) });
   }
 
   /** An item's download as shown, with its pause applied at once. */
@@ -299,7 +300,7 @@
   function togglePauseItem(item: QueueItem, title: string): void {
     if (item.id === playingId && onTogglePlayback) {
       onTogglePlayback();
-      announcement = `${title} ${playbackPaused ? 'resumed' : 'paused'}`;
+      announcement = t(playbackPaused ? '{title} resumed' : '{title} paused', { title });
       return;
     }
     if (!onTogglePause) {
@@ -310,7 +311,7 @@
       return;
     }
     onTogglePause([item.id], !item.paused);
-    announcement = `${title} ${item.paused ? 'resumed' : 'paused'}`;
+    announcement = t(item.paused ? '{title} resumed' : '{title} paused', { title });
   }
 
   /** Pauses or resumes all of a torrent's queued videos, and says so. */
@@ -358,10 +359,10 @@
     // Unticking removes the item (with Undo); a torrent's file stays listed, to tick again.
     if (row.item) {
       onRemove(row.item.id);
-      announcement = `${rowTitle(row)} removed from the queue`;
+      announcement = t('{title} removed from the queue', { title: rowTitle(row) });
     } else if (row.file) {
       onToggleFile(group.key, row.file, true);
-      announcement = `${rowTitle(row)} queued`;
+      announcement = t('{title} queued', { title: rowTitle(row) });
     }
   }
 
@@ -378,7 +379,11 @@
       return;
     }
     onMoveGroup(group.key, target);
-    announcement = `Moved ${groupName(group)} to position ${String(target + 1)} of ${String(groups.length)}`;
+    announcement = t('Moved {name} to position {pos} of {total}', {
+      name: groupName(group),
+      pos: target + 1,
+      total: groups.length,
+    });
   }
 
   async function focusNode(id: string | null | undefined): Promise<void> {
@@ -562,15 +567,15 @@
       checked={row.item !== null}
       disabled={row.file === null && row.item === null}
       aria-label={active && row.item !== null
-        ? `Stop and remove ${rowTitle(row)} from the queue`
+        ? t('Stop and remove {title} from the queue', { title: rowTitle(row) })
         : row.item === null
-          ? `Queue ${rowTitle(row)}`
-          : `Remove ${rowTitle(row)} from the queue`}
+          ? t('Queue {title}', { title: rowTitle(row) })
+          : t('Remove {title} from the queue', { title: rowTitle(row) })}
       title={active && row.item !== null
-        ? 'Stop playback and remove from the queue (Undo restores the item)'
+        ? t('Stop playback and remove from the queue (Undo restores the item)')
         : row.item === null
-          ? 'Add to the queue'
-          : 'In the queue (untick to remove it; Undo puts it back)'}
+          ? t('Add to the queue')
+          : t('In the queue (untick to remove it; Undo puts it back)')}
       onclick={(event: MouseEvent) => {
         event.stopPropagation();
       }}
@@ -583,7 +588,7 @@
       class="main"
       tabindex="-1"
       disabled={isBusy(node.group.key)}
-      title={`Play now: ${rowTitle(row)}`}
+      title={t('Play now: {title}', { title: rowTitle(row) })}
       onclick={(event: MouseEvent) => {
         event.stopPropagation();
         focusId = node.id;
@@ -598,7 +603,7 @@
         <span class="meta">
           {#if label}<span
               class="state"
-              title={label.startsWith('Next') ? 'Shift+N plays the next video' : undefined}
+              title={label.startsWith(t('Next')) ? t('Shift+N plays the next video') : undefined}
               >{label}</span
             >{/if}
           {#if label && size !== null}·{/if}
@@ -614,9 +619,9 @@
       {#if download}
         <span
           class="bar"
-          title={`${barTitle(download, maxActive)} · Green sections are downloaded`}
+          title={t('{bar} · Green sections are downloaded', { bar: barTitle(download, maxActive) })}
           role="progressbar"
-          aria-label="Downloaded"
+          aria-label={t('Downloaded')}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.floor((progress ?? 0) * 100)}
@@ -631,8 +636,10 @@
         type="button"
         class="icon pause"
         tabindex={innerTab(node.id)}
-        aria-label={`${playbackPaused ? 'Resume' : 'Pause'} playback ${rowTitle(row)}`}
-        title={playbackPaused ? 'Resume playback (P)' : 'Pause playback (P)'}
+        aria-label={playbackPaused
+          ? t('Resume playback {title}', { title: rowTitle(row) })
+          : t('Pause playback {title}', { title: rowTitle(row) })}
+        title={playbackPaused ? t('Resume playback (P)') : t('Pause playback (P)')}
         onclick={(event: MouseEvent) => {
           event.stopPropagation();
           onTogglePlayback();
@@ -646,20 +653,21 @@
       {@const item = row.item}
       <!-- The only queued video of its torrent pauses the torrent; in a torrent with others
            queued, the torrent keeps sharing for them. -->
-      {@const what = node.group.items.length === 1 ? 'downloading and uploading' : 'downloading'}
+      {@const what =
+        node.group.items.length === 1 ? t('downloading and uploading') : t('downloading')}
       <!-- A toggle: one fixed label, its state in aria-pressed. -->
       <button
         type="button"
         class="icon pause"
         tabindex={innerTab(node.id)}
         disabled={!canPause(download)}
-        aria-label={`Pause ${what} ${rowTitle(row)}`}
+        aria-label={t('Pause {what} {title}', { what, title: rowTitle(row) })}
         aria-pressed={item.paused}
         title={!canPause(download)
           ? PLAYING_PAUSE_TITLE
           : item.paused
-            ? `Paused by you: press to resume ${what} (P)`
-            : `Pause ${what} until you resume; playing it still works (P)`}
+            ? t('Paused by you: press to resume {what} (P)', { what })
+            : t('Pause {what} until you resume; playing it still works (P)', { what })}
         onclick={(event: MouseEvent) => {
           event.stopPropagation();
           togglePauseItem(item, rowTitle(row));
@@ -673,8 +681,8 @@
         type="button"
         class="icon stop"
         tabindex={innerTab(node.id)}
-        aria-label={`Stop playback ${rowTitle(row)}`}
-        title="Stop playback; keep in the queue"
+        aria-label={t('Stop playback {title}', { title: rowTitle(row) })}
+        title={t('Stop playback; keep in the queue')}
         onclick={(event: MouseEvent) => {
           event.stopPropagation();
           onStopPlayback();
@@ -688,8 +696,8 @@
         class="icon play"
         tabindex={innerTab(node.id)}
         disabled={isBusy(node.group.key)}
-        aria-label={`Play ${rowTitle(row)} now`}
-        title="Play now"
+        aria-label={t('Play {title} now', { title: rowTitle(row) })}
+        title={t('Play now')}
         onclick={(event: MouseEvent) => {
           event.stopPropagation();
           play(node);
@@ -705,9 +713,9 @@
         class="icon remove"
         tabindex={innerTab(node.id)}
         aria-label={active
-          ? `Stop and remove ${rowTitle(row)} from the queue`
-          : `Remove ${rowTitle(row)} from the queue`}
-        title={active ? 'Stop playback and remove from the queue' : 'Remove from the queue'}
+          ? t('Stop and remove {title} from the queue', { title: rowTitle(row) })
+          : t('Remove {title} from the queue', { title: rowTitle(row) })}
+        title={active ? t('Stop playback and remove from the queue') : t('Remove from the queue')}
         onclick={(event: MouseEvent) => {
           event.stopPropagation();
           onRemove(id);
@@ -724,7 +732,7 @@
   class="tree"
   class:compact
   role="tree"
-  aria-label="Queue"
+  aria-label={t('Queue')}
   onkeydown={onTreeKey}
 >
   {#each groups as group, g (group.key)}
@@ -757,7 +765,7 @@
             type="button"
             class="caret"
             tabindex="-1"
-            aria-label={open ? 'Collapse' : 'Expand'}
+            aria-label={open ? t('Collapse') : t('Expand')}
             onclick={() => {
               focusId = id;
               setCollapsed(group.key, open);
@@ -776,18 +784,18 @@
                 class="text"
                 tabindex={innerTab(id)}
                 disabled={isBusy(group.key)}
-                title="Show all of its videos"
+                title={t('Show all of its videos')}
                 onclick={() => {
                   onLoadFiles(group.key);
-                }}>{isBusy(group.key) ? 'Loading…' : 'All videos'}</button
+                }}>{isBusy(group.key) ? t('Loading…') : t('All videos')}</button
               >
             {:else if onChooseFiles}
               <button
                 type="button"
                 class="icon"
                 tabindex={innerTab(id)}
-                aria-label={`Choose files of ${groupName(group)}`}
-                title="Choose files…"
+                aria-label={t('Choose files of {name}', { name: groupName(group) })}
+                title={t('Choose files…')}
                 onclick={() => {
                   onChooseFiles(group.key);
                 }}
@@ -804,11 +812,11 @@
                 type="button"
                 class="icon pause"
                 tabindex={innerTab(id)}
-                aria-label={`Pause downloading and uploading ${groupName(group)}`}
+                aria-label={t('Pause downloading and uploading {name}', { name: groupName(group) })}
                 aria-pressed={paused}
                 title={paused
-                  ? 'Resume background downloading and uploading; current playback continues (P)'
-                  : 'Pause background downloading and uploading; current playback continues (P)'}
+                  ? t('Resume background downloading and uploading; current playback continues (P)')
+                  : t('Pause background downloading and uploading; current playback continues (P)')}
                 onclick={() => {
                   togglePauseGroup(group);
                 }}
@@ -821,8 +829,20 @@
                 type="button"
                 class="icon group-remove"
                 tabindex={innerTab(id)}
-                aria-label={`${group.items.some((item) => item.id === playingId) ? 'Stop playback and remove' : 'Remove'} all queued videos of ${groupName(group)} from the queue`}
-                title={`Remove all ${String(group.items.length)} queued videos${group.items.some((item) => item.id === playingId) ? ' and stop playback' : ''} (Undo puts them back)`}
+                aria-label={group.items.some((item) => item.id === playingId)
+                  ? t('Stop playback and remove all queued videos of {name} from the queue', {
+                      name: groupName(group),
+                    })
+                  : t('Remove all queued videos of {name} from the queue', {
+                      name: groupName(group),
+                    })}
+                title={group.items.some((item) => item.id === playingId)
+                  ? t('Remove all {n} queued videos and stop playback (Undo puts them back)', {
+                      n: group.items.length,
+                    })
+                  : t('Remove all {n} queued videos (Undo puts them back)', {
+                      n: group.items.length,
+                    })}
                 onclick={() => {
                   removeWholeGroup(group);
                 }}
@@ -843,7 +863,7 @@
                   class="leaf"
                   class:playing={isPlaying(group, node.row)}
                   class:unqueued={node.row.item === null}
-                  class:played={rowLabel(group, node.row) === 'Played'}
+                  class:played={rowLabel(group, node.row) === t('Played')}
                   role="treeitem"
                   aria-selected={focusId === node.id}
                   aria-current={isPlaying(group, node.row) ? 'true' : undefined}
@@ -867,7 +887,7 @@
           <li
             class="leaf plain"
             class:playing={isPlaying(group, node.row)}
-            class:played={rowLabel(group, node.row) === 'Played'}
+            class:played={rowLabel(group, node.row) === t('Played')}
             class:dragging={dragKey === group.key}
             class:drop-before={dragKey !== null && dropIndex === g}
             class:drop-after={dragKey !== null && dropIndex === g + 1 && g === groups.length - 1}

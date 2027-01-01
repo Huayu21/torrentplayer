@@ -26,6 +26,7 @@
   import { dismissVpnHint, followSeedingStarted, followVpnHint, showVpnHint } from './lib/vpnHint';
   import { explorerTorrents, torrentKeys, type ExplorerTorrent } from './lib/explorer';
   import { byId } from './lib/downloads';
+  import { t } from './lib/i18n.svelte';
   import {
     addTorrentFile,
     addTorrentLink,
@@ -153,7 +154,9 @@
   /** The queue as last loaded or saved, so loading it does not save it again. */
   let persisted: Queue | null = null;
   const saver = new QueueSaver(saveQueue, (reason) => {
-    showToast(`The queue could not be saved: ${errorMessage(reason)}`, { error: true });
+    showToast(t('The queue could not be saved: {error}', { error: errorMessage(reason) }), {
+      error: true,
+    });
   });
 
   let loadingTorrents = $state.raw<ReadonlySet<string>>(new Set());
@@ -316,11 +319,11 @@
     const sorted = sortQueue(queue, key, byId(downloads));
     const label = SORT_KEYS.find((k) => k.key === key)?.label ?? key;
     if (sorted === before) {
-      showToast(`Already in that order: ${label}`);
+      showToast(t('Already in that order: {label}', { label }));
       return;
     }
     queue = sorted;
-    showToast(`Sorted by ${label}`, {
+    showToast(t('Sorted by {label}', { label }), {
       undo: () => {
         queue = restoreOrder(queue, before);
       },
@@ -331,7 +334,9 @@
     const items = queue.items.filter((i) => groupKey(i) === key);
     removeQueueItems(
       items.map((i) => i.id),
-      `Removed ${String(items.length)} ${items.length === 1 ? 'video' : 'videos'}`,
+      items.length === 1
+        ? t('Removed {n} video', { n: items.length })
+        : t('Removed {n} videos', { n: items.length }),
     );
   }
 
@@ -360,7 +365,9 @@
     try {
       return await fetchTorrent(item.source, item.infoHash);
     } catch (reason: unknown) {
-      showToast(`Could not list its files: ${errorMessage(reason)}`, { error: true });
+      showToast(t('Could not list its files: {error}', { error: errorMessage(reason) }), {
+        error: true,
+      });
       return null;
     }
   }
@@ -493,17 +500,19 @@
   function describe(v: View): string {
     switch (v.name) {
       case 'search':
-        return 'Search';
+        return t('Search');
       case 'open':
-        return 'Open a torrent';
+        return t('Open a torrent');
       case 'torrent':
-        return `Files of ${torrents.find((t) => t.id === v.torrentId)?.name ?? 'the torrent'}`;
+        return t('Files of {name}', {
+          name: torrents.find((t) => t.id === v.torrentId)?.name ?? t('the torrent'),
+        });
       case 'player':
-        return nowPlaying ? `Playing ${nowPlaying.stream.fileName}` : 'Queue';
+        return nowPlaying ? t('Playing {name}', { name: nowPlaying.stream.fileName }) : t('Queue');
       case 'library':
-        return 'Library';
+        return t('Library');
       case 'settings':
-        return 'Settings';
+        return t('Settings');
     }
   }
 
@@ -574,7 +583,9 @@
           entry.key.startsWith('link:') ? null : entry.key,
         );
       } catch (reason: unknown) {
-        showToast(`Could not list its files: ${errorMessage(reason)}`, { error: true });
+        showToast(t('Could not list its files: {error}', { error: errorMessage(reason) }), {
+          error: true,
+        });
         return;
       }
     }
@@ -704,7 +715,9 @@
       if (request === selection) {
         addError = errorMessage(reason);
       } else {
-        showToast(`Could not open torrent: ${errorMessage(reason)}`, { error: true });
+        showToast(t('Could not open torrent: {error}', { error: errorMessage(reason) }), {
+          error: true,
+        });
       }
     }
   }
@@ -820,7 +833,7 @@
         return false;
       }
       if (queueId === null || !queue.items.some((item) => item.id === queueId)) {
-        throw new Error('The queue is full. Remove an item before playing another file.');
+        throw new Error(t('The queue is full. Remove an item before playing another file.'));
       }
       // Close the old stream before starting another on the same torrent: its stop clears
       // priorities. A superseded start is also stopped before the next one begins.
@@ -929,12 +942,14 @@
       lastTorrentId = torrent.id;
       const file = torrent.files.find((candidate) => candidate.index === item.fileIndex);
       if (!file || !isPlayable(file)) {
-        throw new Error('This file is no longer available in the torrent.');
+        throw new Error(t('This file is no longer available in the torrent.'));
       }
       await play(torrent, file, { request, queue: 'first' });
     } catch (reason: unknown) {
       if (request === selection) {
-        showToast(`Could not open library item: ${errorMessage(reason)}`, { error: true });
+        showToast(t('Could not open library item: {error}', { error: errorMessage(reason) }), {
+          error: true,
+        });
       }
     } finally {
       finishPlayback(request);
@@ -944,7 +959,7 @@
   /** Removes a whole torrent because its media share one piece cache. */
   async function removeLibraryDownload(infoHash: string): Promise<void> {
     if (removingLibrary !== null) {
-      throw new Error('Another library removal is still running.');
+      throw new Error(t('Another library removal is still running.'));
     }
     const hash = infoHash.toLowerCase();
     removingLibrary = hash;
@@ -1000,7 +1015,7 @@
           ),
         { name: 'library' },
       );
-      showToast('Removed from the library and deleted downloaded files.');
+      showToast(t('Removed from the library and deleted downloaded files.'));
     } finally {
       removingLibrary = null;
     }
@@ -1022,15 +1037,18 @@
   ): void {
     const { queue: after, added } = enqueue(queue, items, order, mainFile);
     if (added === 0) {
-      showToast(items.length === 1 ? 'Already in the queue' : 'Already queued');
+      showToast(items.length === 1 ? t('Already in the queue') : t('Already queued'));
       return;
     }
     queue = after;
-    showToast(added === 1 ? `Queued ${what}` : `Queued ${String(added)} videos`, {
-      undo: () => {
-        removeQueueItems(items.map((item) => item.id));
+    showToast(
+      added === 1 ? t('Queued {title}', { title: what }) : t('Queued {n} videos', { n: added }),
+      {
+        undo: () => {
+          removeQueueItems(items.map((item) => item.id));
+        },
       },
-    });
+    );
   }
 
   function queueResult(result: SearchResultDto, fileIndex: number | null): void {
@@ -1101,7 +1119,7 @@
   function removeFromQueue(id: string): void {
     const item = queue.items.find((i) => i.id === id);
     if (item) {
-      removeQueueItems([id], `Removed ${item.title}`);
+      removeQueueItems([id], t('Removed {title}', { title: item.title }));
     }
   }
 
@@ -1150,7 +1168,7 @@
           ? playTarget(torrent, preloaded)
           : (torrent.files.find((f) => f.index === item.fileIndex && isPlayable(f)) ?? null);
       if (file === null) {
-        playError = 'That video is not in the torrent any more.';
+        playError = t('That video is not in the torrent any more.');
         navigate({ name: 'torrent', torrentId: torrent.id });
         return;
       }
@@ -1160,7 +1178,12 @@
       }
     } catch (reason: unknown) {
       if (request === selection) {
-        showToast(`Could not play ${item.title}: ${errorMessage(reason)}`, { error: true });
+        showToast(
+          t('Could not play {title}: {error}', { title: item.title, error: errorMessage(reason) }),
+          {
+            error: true,
+          },
+        );
       }
     } finally {
       finishPlayback(request);
@@ -1629,7 +1652,7 @@
               onClear={() => {
                 removeQueueItems(
                   queue.items.map((i) => i.id),
-                  'Cleared the queue',
+                  t('Cleared the queue'),
                 );
               }}
               onClearPlayed={() => {
@@ -1638,7 +1661,9 @@
                   .map((item) => item.id);
                 removeQueueItems(
                   ids,
-                  `Cleared ${String(ids.length)} played ${ids.length === 1 ? 'video' : 'videos'}`,
+                  ids.length === 1
+                    ? t('Cleared {n} played video', { n: ids.length })
+                    : t('Cleared {n} played videos', { n: ids.length }),
                 );
               }}
             />
@@ -1673,16 +1698,16 @@
                 <!-- Between two videos of the queue, or after playback failed. -->
                 <p class="between" aria-live="polite">
                   {pendingPlayback?.request === selection || starting?.request === selection
-                    ? 'Starting the video…'
-                    : 'Pick something from the queue or search.'}
+                    ? t('Starting the video…')
+                    : t('Pick something from the queue or search.')}
                 </p>
               {/if}
             </div>
           </div>
         {:else}
           <p class="gone">
-            This is no longer available.
-            <button type="button" class="link" onclick={showSearch}>Go to search</button>
+            {t('This is no longer available.')}
+            <button type="button" class="link" onclick={showSearch}>{t('Go to search')}</button>
           </p>
         {/if}
       </div>
@@ -1735,7 +1760,7 @@
 
     {#if seedingHint}
       <div class="seeding-hint" role="status">
-        <strong>Sharing started</strong>
+        <strong>{t('Sharing started')}</strong>
         <VpnHint
           onDismiss={() => {
             seedingHintError = null;
@@ -1744,7 +1769,9 @@
                 seedingHintOpen = false;
               })
               .catch((reason: unknown) => {
-                seedingHintError = `The setting could not be saved: ${errorMessage(reason)}`;
+                seedingHintError = t('The setting could not be saved: {error}', {
+                  error: errorMessage(reason),
+                });
               });
           }}
           onClose={() => {
@@ -1774,42 +1801,42 @@
 </div>
 <p class="sr-only" aria-live="polite">{announcement}</p>
 
-{#snippet toastView(t: Toast)}
+{#snippet toastView(toast: Toast)}
   <div
     class="toast"
-    class:error={t.error}
+    class:error={toast.error}
     role="group"
-    aria-label="Notification"
+    aria-label={t('Notification')}
     onmouseenter={() => {
-      toaster.hold(t.id);
+      toaster.hold(toast.id);
     }}
     onmouseleave={() => {
-      toaster.release(t.id);
+      toaster.release(toast.id);
     }}
     onfocusin={() => {
-      toaster.hold(t.id);
+      toaster.hold(toast.id);
     }}
     onfocusout={() => {
-      toaster.release(t.id);
+      toaster.release(toast.id);
     }}
   >
-    <span title={t.message}>{t.message}</span>
-    {#if t.undo}
+    <span title={toast.message}>{toast.message}</span>
+    {#if toast.undo}
       <button
         type="button"
         class="link"
         onclick={() => {
-          toaster.undo(t.id);
-        }}>Undo</button
+          toaster.undo(toast.id);
+        }}>{t('Undo')}</button
       >
     {/if}
     <button
       type="button"
       class="close"
-      aria-label="Close"
-      title="Close"
+      aria-label={t('Close')}
+      title={t('Close')}
       onclick={() => {
-        toaster.dismiss(t.id);
+        toaster.dismiss(toast.id);
       }}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>

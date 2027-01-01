@@ -3,6 +3,7 @@
   /* A bandwidth limit in KB/s or MB/s; 0 means unlimited. Stored as KiB/s. */
   import { untrack } from 'svelte';
   import { describeRate, splitRate, toKib, type RateUnit } from '../../settings';
+  import { t } from '../../i18n.svelte';
   import Field from './Field.svelte';
 
   interface Props {
@@ -25,7 +26,13 @@
   }
 </script>
 
-<Field {id} {label} {path} help="0 means unlimited. Now: {describeRate(kib)}." {error}>
+<Field
+  {id}
+  {label}
+  {path}
+  help={t('0 means unlimited. Now: {rate}.', { rate: describeRate(kib) })}
+  {error}
+>
   <input
     {id}
     class="number"
@@ -40,7 +47,7 @@
     }}
   />
   <select
-    aria-label="{label} unit"
+    aria-label={t('{label} unit', { label })}
     value={unit}
     onchange={(e: Event) => {
       unit = (e.currentTarget as HTMLSelectElement).value as RateUnit;

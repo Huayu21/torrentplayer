@@ -17,6 +17,7 @@ import type { ItemDownload } from './bindings/ItemDownload';
 import { progressOf } from './downloads';
 import { isPlayable } from './files';
 import type { QueueItem } from './bindings/QueueItem';
+import { t } from './i18n.svelte';
 import { torrentLoadKeys } from './torrent-loads';
 
 export type { Queue, QueueItem };
@@ -436,26 +437,26 @@ export interface RowLabelInput {
 export function queueRowLabel(row: RowLabelInput): string | null {
   const { item, watched } = row;
   if (row.playing) {
-    return watched === null ? 'Playing' : `Playing · ${watched}`;
+    return watched === null ? t('Playing') : t('Playing · {watched}', { watched });
   }
   if (row.busy) {
-    return 'Loading…';
+    return t('Loading…');
   }
   if (item === null) {
     return null;
   }
   if (row.next) {
     const parts = [
-      'Next',
+      t('Next'),
       watched,
-      row.nextStatus ?? (watched === null && row.ready ? 'Ready' : null),
+      row.nextStatus ?? (watched === null && row.ready ? t('Ready') : null),
     ];
     return parts.filter((p): p is string => p !== null).join(' · ');
   }
   if (item.played) {
-    return 'Played';
+    return t('Played');
   }
-  return watched ?? (row.ready ? 'Ready' : null);
+  return watched ?? (row.ready ? t('Ready') : null);
 }
 
 /**
@@ -606,7 +607,7 @@ export function clipTitle(text: string): string {
   const chars = Array.from(clean);
   const clipped =
     chars.length > TITLE_CHARS ? `${chars.slice(0, TITLE_CHARS - 1).join('')}…` : clean;
-  return clipped === '' ? 'Untitled' : clipped;
+  return clipped === '' ? t('Untitled') : clipped;
 }
 
 /**
@@ -674,13 +675,13 @@ export type SortKey = 'name' | 'added' | 'size' | 'progress' | 'speed' | 'peers'
 
 /** The sort keys in menu order, with their labels. */
 export const SORT_KEYS: readonly { key: SortKey; label: string }[] = [
-  { key: 'name', label: 'Name (A–Z)' },
-  { key: 'added', label: 'Recently added' },
-  { key: 'size', label: 'Size (largest first)' },
-  { key: 'progress', label: 'Progress (most downloaded first)' },
-  { key: 'speed', label: 'Download speed (fastest now first)' },
-  { key: 'peers', label: 'Peers (most connected first)' },
-  { key: 'eta', label: 'Time left (shortest first)' },
+  { key: 'name', label: t('Name (A–Z)') },
+  { key: 'added', label: t('Recently added') },
+  { key: 'size', label: t('Size (largest first)') },
+  { key: 'progress', label: t('Progress (most downloaded first)') },
+  { key: 'speed', label: t('Download speed (fastest now first)') },
+  { key: 'peers', label: t('Peers (most connected first)') },
+  { key: 'eta', label: t('Time left (shortest first)') },
 ];
 
 const sortNames = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });

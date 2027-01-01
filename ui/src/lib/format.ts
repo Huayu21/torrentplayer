@@ -2,6 +2,8 @@
 
 /** Display formatting helpers. Pure functions, so they are easy to test. */
 
+import { t } from './i18n.svelte';
+
 const UNITS = ['B', 'KB', 'MB', 'GB', 'TB'] as const;
 
 /** Formats a byte count with decimal units, e.g. `1.5 GB`. */
@@ -55,8 +57,9 @@ export function formatClock(seconds: number): string {
 /** Waiting this long with no peer connected means nobody is sharing the file now. */
 export const NO_SHARERS_MS = 30_000;
 
-export const NO_SHARERS =
-  'No one is sharing this file right now. Try another result, or keep waiting.';
+export const NO_SHARERS = t(
+  'No one is sharing this file right now. Try another result, or keep waiting.',
+);
 
 /**
  * The pill shown while waiting for video: what the screen shows (`text`, with live figures)
@@ -82,17 +85,23 @@ export function loadingMessage(state: {
     return {
       text:
         state.peersSeen > 0
-          ? `Finding peers… (${state.peersSeen.toString()} found)`
-          : 'Finding peers…',
-      spoken: 'Finding peers…',
+          ? t('Finding peers… ({n} found)', { n: state.peersSeen })
+          : t('Finding peers…'),
+      spoken: t('Finding peers…'),
     };
   }
   if (state.peersLive === 0) {
-    return { text: 'Buffering…', spoken: 'Buffering…' };
+    return { text: t('Buffering…'), spoken: t('Buffering…') };
   }
-  const peers = `${state.peersLive.toString()} ${state.peersLive === 1 ? 'peer' : 'peers'}`;
+  const peers =
+    state.peersLive === 1
+      ? t('{n} peer', { n: state.peersLive })
+      : t('{n} peers', { n: state.peersLive });
   return {
-    text: `Buffering · ↓ ${formatRate(state.downloadBps)} from ${peers}`,
-    spoken: 'Buffering…',
+    text: t('Buffering · ↓ {rate} from {peers}', {
+      rate: formatRate(state.downloadBps),
+      peers,
+    }),
+    spoken: t('Buffering…'),
   };
 }

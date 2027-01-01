@@ -31,6 +31,7 @@
     type PreloadStatusDto,
   } from '../ipc';
   import { preloadActive, preloadLabel } from '../search';
+  import { t } from '../i18n.svelte';
   import CopyPath from './CopyPath.svelte';
 
   interface Props {
@@ -107,8 +108,8 @@
         copyMessage =
           status.error ??
           (status.saving
-            ? 'This file is being saved. Its path will be available shortly.'
-            : 'The saved path will be available when this file finishes downloading.');
+            ? t('This file is being saved. Its path will be available shortly.')
+            : t('The saved path will be available when this file finishes downloading.'));
         return;
       }
       await navigator.clipboard.writeText(status.path);
@@ -116,14 +117,14 @@
         return;
       }
       copiedFile = file.index;
-      copyMessage = 'File path copied.';
+      copyMessage = t('File path copied.');
       copyTimer = setTimeout(() => {
         copiedFile = null;
         copyMessage = null;
       }, 2000);
     } catch (reason: unknown) {
       if (torrent.id === id) {
-        copyMessage = `Could not copy the path: ${errorMessage(reason)}`;
+        copyMessage = t('Could not copy the path: {error}', { error: errorMessage(reason) });
       }
     } finally {
       if (torrent.id === id) {
@@ -194,12 +195,12 @@
       (preview?.text !== undefined && preview.text !== null) ||
       preview?.video
     ) {
-      return `Preview of ${fileName(selectedFile.path)}`;
+      return t('Preview of {name}', { name: fileName(selectedFile.path) });
     }
     if (previewing && previewHint(selectedFile) !== 'none') {
-      return 'Loading preview…';
+      return t('Loading preview…');
     }
-    return previewError ?? preview?.note ?? 'No preview for this kind of file.';
+    return previewError ?? preview?.note ?? t('No preview for this kind of file.');
   });
 
   /** A preview video that goes away stops loading, so it does not keep the stream open. */
@@ -292,15 +293,15 @@
   function kindLabel(file: FileSummary): string {
     switch (file.kind) {
       case 'video':
-        return 'Video';
+        return t('Video');
       case 'audio':
-        return 'Audio';
+        return t('Audio');
       case 'subtitle':
-        return 'Subtitles';
+        return t('Subtitles');
       case 'document':
-        return 'Document';
+        return t('Document');
       default:
-        return previewHint(file) === 'image' ? 'Picture' : 'File';
+        return previewHint(file) === 'image' ? t('Picture') : t('File');
     }
   }
 
@@ -339,12 +340,12 @@
     >
       <span class="name">{fileName(file.path)}</span>
       <span class="meta">
-        {#if playingIndex === file.index}<span class="tag">Playing ·</span>
+        {#if playingIndex === file.index}<span class="tag">{t('Playing ·')}</span>
         {:else if video && preloaded && preload?.infoHash === torrent.infoHash && preload.fileIndex === file.index}<span
             class="tag">{preloaded} ·</span
           >
         {/if}
-        {starting === file.index ? 'Starting…' : formatBytes(file.length)}
+        {starting === file.index ? t('Starting…') : formatBytes(file.length)}
         {#if video && !playableInWebview(file.path)}· {mayNotPlay(formatOf(file.path))}{/if}
       </span>
     </button>
@@ -356,22 +357,22 @@
             type="button"
             class="small"
             disabled={copyingFile !== null}
-            aria-label={`Copy saved file path for ${fileName(file.path)}`}
-            title="Copy the completed file's location"
+            aria-label={t('Copy saved file path for {name}', { name: fileName(file.path) })}
+            title={t("Copy the completed file's location")}
             onclick={() => void copyFilePath(file)}
             >{copyingFile === file.index
-              ? 'Copying…'
+              ? t('Copying…')
               : copiedFile === file.index
-                ? 'Copied'
-                : 'Copy path'}</button
+                ? t('Copied')
+                : t('Copy path')}</button
           >
         {/if}
         <button
           type="button"
           class="small"
           disabled={starting !== null || busy}
-          aria-label={`Play ${fileName(file.path)}`}
-          title="Play now"
+          aria-label={t('Play {name}', { name: fileName(file.path) })}
+          title={t('Play now')}
           onclick={() => {
             onPlay(file);
           }}>▶</button
@@ -381,13 +382,15 @@
           class="small"
           class:queued
           aria-label={queued
-            ? `${playingIndex === file.index ? 'Stop and remove' : 'Remove'} ${fileName(file.path)} from the queue`
-            : `Queue ${fileName(file.path)}`}
+            ? playingIndex === file.index
+              ? t('Stop and remove {name} from the queue', { name: fileName(file.path) })
+              : t('Remove {name} from the queue', { name: fileName(file.path) })
+            : t('Queue {name}', { name: fileName(file.path) })}
           title={queued
             ? playingIndex === file.index
-              ? 'Stop playback and remove from the queue'
-              : 'Remove from the queue'
-            : 'Add to the queue. It downloads in the background; you choose when to play it.'}
+              ? t('Stop playback and remove from the queue')
+              : t('Remove from the queue')
+            : t('Add to the queue. It downloads in the background; you choose when to play it.')}
           onclick={() => {
             if (queued) {
               onRemove(file);
@@ -403,8 +406,8 @@
 {/snippet}
 
 <section class="explorer" aria-labelledby="explorer-heading">
-  <nav class="torrents" aria-label="Torrents">
-    <h2 class="sr-only" id="explorer-heading" tabindex="-1">Files</h2>
+  <nav class="torrents" aria-label={t('Torrents')}>
+    <h2 class="sr-only" id="explorer-heading" tabindex="-1">{t('Files')}</h2>
     <ul>
       {#each torrents as entry (entry.key)}
         <li>
@@ -437,9 +440,15 @@
     <header>
       <h3 title={torrent.name}>{torrent.name}</h3>
       <p class="meta">
-        {formatBytes(torrent.totalLength)} · {split.videos.length} video{split.videos.length === 1
-          ? ''
-          : 's'} · {split.others.reduce((n, g) => n + g.files.length, 0)} other files
+        {formatBytes(torrent.totalLength)} ·
+        {split.videos.length === 1
+          ? t('{n} video', { n: split.videos.length })
+          : t('{n} videos', { n: split.videos.length })} ·
+        {split.others.reduce((n, g) => n + g.files.length, 0) === 1
+          ? t('{n} other file', { n: 1 })
+          : t('{n} other files', {
+              n: split.others.reduce((n, g) => n + g.files.length, 0),
+            })}
         {#if split.videos.length > 1}
           ·
           <button
@@ -450,8 +459,8 @@
               onQueueAll(unqueued);
             }}
             >{unqueued.length === 0
-              ? 'All videos queued'
-              : `Queue all ${String(unqueued.length)}`}</button
+              ? t('All videos queued')
+              : t('Queue all {n}', { n: unqueued.length })}</button
           >
         {/if}
       </p>
@@ -461,10 +470,10 @@
 
     <div class="panes">
       <div class="lists">
-        <section class="half" aria-label="Videos">
-          <h4>Videos</h4>
+        <section class="half" aria-label={t('Videos')}>
+          <h4>{t('Videos')}</h4>
           {#if split.videos.length === 0}
-            <p class="empty">No videos in this torrent.</p>
+            <p class="empty">{t('No videos in this torrent.')}</p>
           {:else}
             <!-- svelte-ignore a11y_no_noninteractive_element_interactions (↑/↓ move between the rows' buttons) -->
             <ul
@@ -479,10 +488,10 @@
             </ul>
           {/if}
         </section>
-        <section class="half" aria-label="Other files">
-          <h4>Other files</h4>
+        <section class="half" aria-label={t('Other files')}>
+          <h4>{t('Other files')}</h4>
           {#if split.others.length === 0}
-            <p class="empty">Nothing else.</p>
+            <p class="empty">{t('Nothing else.')}</p>
           {:else}
             {@const others = split.others.flatMap((g) => g.files)}
             <div
@@ -505,7 +514,7 @@
         </section>
       </div>
 
-      <aside class="preview" aria-label="Preview">
+      <aside class="preview" aria-label={t('Preview')}>
         <p class="sr-only" role="status">{previewStatus}</p>
         {#if selectedFile}
           <div class="view">
@@ -513,7 +522,7 @@
               <img src={preview.image} alt={fileName(selectedFile.path)} />
             {:else if preview?.text !== undefined && preview.text !== null}
               <pre>{preview.text}</pre>
-              {#if preview.truncated}<p class="note">Showing the first 64 KB.</p>{/if}
+              {#if preview.truncated}<p class="note">{t('Showing the first 64 KB.')}</p>{/if}
             {:else if preview?.video}
               <video
                 {@attach unloadOnRemove}
@@ -523,42 +532,42 @@
                 preload="metadata"
               ></video>
             {:else if previewing && previewHint(selectedFile) !== 'none'}
-              <p class="note">Loading preview…</p>
+              <p class="note">{t('Loading preview…')}</p>
             {:else}
               <p class="note">
-                {previewError ?? preview?.note ?? 'No preview for this kind of file.'}
+                {previewError ?? preview?.note ?? t('No preview for this kind of file.')}
               </p>
             {/if}
           </div>
           <dl>
-            <dt>Name</dt>
+            <dt>{t('Name')}</dt>
             <dd>{fileName(selectedFile.path)}</dd>
             {#if folderOf(selectedFile.path)}
-              <dt>Folder</dt>
+              <dt>{t('Folder')}</dt>
               <dd>{folderOf(selectedFile.path)}</dd>
             {/if}
-            <dt>Size</dt>
+            <dt>{t('Size')}</dt>
             <dd>{formatBytes(selectedFile.length)}</dd>
-            <dt>Kind</dt>
+            <dt>{t('Kind')}</dt>
             <dd>{kindLabel(selectedFile)}</dd>
           </dl>
           {#if isPlayable(selectedFile)}
             <div class="saved-location">
-              <label for="saved-file-location">Saved file</label>
+              <label for="saved-file-location">{t('Saved file')}</label>
               {#if savedFile?.path}
-                <CopyPath id="saved-file-location" path={savedFile.path} label="Saved file" />
+                <CopyPath id="saved-file-location" path={savedFile.path} label={t('Saved file')} />
               {:else}
                 <p class="note" role="status">
                   {savedFile?.error ??
                     (savedFile?.saving
-                      ? 'Saving the completed file…'
-                      : 'The location will appear when this file finishes downloading.')}
+                      ? t('Saving the completed file…')
+                      : t('The location will appear when this file finishes downloading.'))}
                 </p>
               {/if}
             </div>
           {/if}
         {:else}
-          <p class="note">Select a file to preview it.</p>
+          <p class="note">{t('Select a file to preview it.')}</p>
         {/if}
       </aside>
     </div>

@@ -15,6 +15,7 @@
  */
 
 import type { ConvertedStream } from './bindings/ConvertedStream';
+import { t } from './i18n.svelte';
 
 export type { ConvertedStream };
 
@@ -253,7 +254,9 @@ export class ConvertedPlayback {
       retryable = true;
       const response = await fetch(converted.url, { cache: 'no-store', signal: request.signal });
       if (!response.ok || response.body === null) {
-        throw new Error(`The converted stream failed (HTTP ${String(response.status)}).`);
+        throw new Error(
+          t('The converted stream failed (HTTP {status}).', { status: response.status }),
+        );
       }
       const reader = response.body.getReader();
       if (!this.current(generation)) {
@@ -285,7 +288,7 @@ export class ConvertedPlayback {
             // FFmpeg stopped before the end (a read error, say). Continue from there, unless
             // that is where the previous attempt stopped too.
             if (end <= start + 1) {
-              throw new Error(`The conversion stopped at ${end.toFixed(1)} s.`);
+              throw new Error(t('The conversion stopped at {s} s.', { s: end.toFixed(1) }));
             }
             void this.load(end, false);
           } else if (this.source.readyState === 'open') {
@@ -336,7 +339,9 @@ export class ConvertedPlayback {
   private async prepare(converted: ConvertedStream): Promise<SourceBuffer> {
     if (this.buffer === null) {
       if (!MediaSource.isTypeSupported(converted.mime)) {
-        throw new Error(`This video's format can't be played (${converted.mime}).`);
+        throw new Error(
+          t("This video's format can't be played ({mime}).", { mime: converted.mime }),
+        );
       }
       this.buffer = this.source.addSourceBuffer(converted.mime);
       this.buffer.mode = 'segments';
@@ -483,7 +488,7 @@ function idle(buffer: SourceBuffer): Promise<void> {
     };
     const failed = (): void => {
       cleanup();
-      reject(new Error('The converted media buffer failed.'));
+      reject(new Error(t('The converted media buffer failed.')));
     };
     buffer.addEventListener('updateend', done, { once: true });
     buffer.addEventListener('error', failed, { once: true });

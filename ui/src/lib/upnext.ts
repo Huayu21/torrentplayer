@@ -9,6 +9,7 @@
  * of the file will arrive well before the end.
  */
 
+import { t } from './i18n.svelte';
 import { nextItem, type Queue, type QueueItem } from './queue';
 
 /**
@@ -55,7 +56,7 @@ export function shouldPreloadNext(input: NextPreloadInput): boolean {
 
 /** The card over a finished video: what plays next, if anything, and which button leads. */
 export interface EndCard {
-  heading: 'Finished';
+  heading: string;
   /** `Next: Lecture 3`, or null when the queue has nothing next. */
   next: string | null;
   /** The button that takes focus: "Play next" when there is a next video, else "Replay". */
@@ -63,9 +64,10 @@ export interface EndCard {
 }
 
 export function endCard(nextTitle: string | null): EndCard {
+  const heading = t('Finished');
   return nextTitle === null
-    ? { heading: 'Finished', next: null, primary: 'replay' }
-    : { heading: 'Finished', next: `Next: ${nextTitle}`, primary: 'next' };
+    ? { heading, next: null, primary: 'replay' }
+    : { heading, next: t('Next: {title}', { title: nextTitle }), primary: 'next' };
 }
 
 /**

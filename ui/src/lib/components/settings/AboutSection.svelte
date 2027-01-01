@@ -1,8 +1,10 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { LOCALES, locale, setLocale, t, type Locale } from '../../i18n.svelte';
   import { getAppInfo, type AppInfo } from '../../ipc';
   import { licenseSummary } from '../../settings';
+  import Field from './Field.svelte';
 
   let info = $state<AppInfo | null>(null);
   let notices = $state<string | null>(null);
@@ -32,19 +34,38 @@
 </script>
 
 <section class="card" aria-labelledby="about-title">
-  <h3 id="about-title">About</h3>
+  <h3 id="about-title">{t('About')}</h3>
   <dl class="about">
-    <dt>Version</dt>
+    <dt>{t('Version')}</dt>
     <dd>{info ? `${info.name} ${info.version}` : '…'}</dd>
-    <dt>License</dt>
-    <dd>{info?.license ?? 'MIT OR Apache-2.0'} — free and open source</dd>
-    <dt>Website</dt>
+    <dt>{t('License')}</dt>
+    <dd>{info?.license ?? 'MIT OR Apache-2.0'}{t(' — free and open source')}</dd>
+    <dt>{t('Website')}</dt>
     <dd>torrentplayer.io</dd>
   </dl>
-  <h4>Third-party software</h4>
+  <h4>{t('Language')}</h4>
+  <Field
+    id="about-language"
+    label={t('Interface language')}
+    help={t('Takes effect right away; the page reloads.')}
+  >
+    <select
+      id="about-language"
+      value={locale()}
+      onchange={(e: Event) => {
+        setLocale((e.currentTarget as HTMLSelectElement).value as Locale);
+      }}
+    >
+      {#each LOCALES as option (option.value)}
+        <option value={option.value}>{option.label}</option>
+      {/each}
+    </select>
+  </Field>
+  <h4>{t('Third-party software')}</h4>
   <p class="intro">
-    TorrentPlayer is built on open-source software. Each component keeps its own license; the full
-    texts are below.
+    {t(
+      'TorrentPlayer is built on open-source software. Each component keeps its own license; the full texts are below.',
+    )}
   </p>
   {#if summary.length > 0}
     <ul class="licenses">
@@ -62,7 +83,7 @@
       showNotices = !showNotices;
     }}
   >
-    {showNotices ? 'Hide full notices' : 'Show full notices'}
+    {showNotices ? t('Hide full notices') : t('Show full notices')}
   </button>
   {#if showNotices && notices !== null}
     <pre id="about-notices" class="notices">{notices}</pre>

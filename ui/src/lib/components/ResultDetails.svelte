@@ -8,6 +8,7 @@
   import { onMount } from 'svelte';
   import { fileName } from '../files';
   import { formatBytes } from '../format';
+  import { t } from '../i18n.svelte';
   import {
     errorMessage,
     openLink,
@@ -86,7 +87,7 @@
         rememberDetails(result.key, d);
         details = d;
       } else {
-        loadError = 'No details were found.';
+        loadError = t('No details were found.');
       }
     } catch (reason: unknown) {
       loadError = errorMessage(reason);
@@ -112,45 +113,52 @@
 
 <div class="details" {id}>
   <section>
-    <h3>Quality</h3>
+    <h3>{t('Quality')}</h3>
     <dl>
-      {#if q.resolution}<dt>Resolution</dt>
+      {#if q.resolution}<dt>{t('Resolution')}</dt>
         <dd>{q.resolution}{q.hdr ? ' · HDR' : ''}</dd>{/if}
-      {#if q.source}<dt>Source</dt>
-        <dd>{q.source}{q.camera ? ' (camera copy)' : ''}</dd>{/if}
-      {#if q.codec}<dt>Video</dt>
+      {#if q.source}<dt>{t('Source')}</dt>
+        <dd>{q.source}{q.camera ? t(' (camera copy)') : ''}</dd>{/if}
+      {#if q.codec}<dt>{t('Video')}</dt>
         <dd>{q.codec}</dd>{/if}
-      {#if sound}<dt>Audio</dt>
+      {#if sound}<dt>{t('Audio')}</dt>
         <dd>{sound}</dd>{/if}
-      {#if q.container}<dt>Container</dt>
+      {#if q.container}<dt>{t('Container')}</dt>
         <dd>{q.container}</dd>{/if}
-      <dt>Plays here</dt>
+      <dt>{t('Plays here')}</dt>
       <dd>{playsVerdict(q)}</dd>
-      {#if q.suspectSize}<dt>Size check</dt>
-        <dd>Too small to be real 4K</dd>{/if}
+      {#if q.suspectSize}<dt>{t('Size check')}</dt>
+        <dd>{t('Too small to be real 4K')}</dd>{/if}
     </dl>
   </section>
 
   <section>
-    <h3>Files</h3>
+    <h3>{t('Files')}</h3>
     {#if details && files}
       <dl>
-        <dt>Videos</dt>
+        <dt>{t('Videos')}</dt>
         <dd>
           {files.videoCount}{files.largestVideo !== null
-            ? ` · largest ${formatBytes(files.largestVideo)}`
+            ? t(' · largest {size}', { size: formatBytes(files.largestVideo) })
             : ''}
         </dd>
-        <dt>Total</dt>
+        <dt>{t('Total')}</dt>
         <dd>
-          {formatBytes(details.totalLength)} · {details.files.length} file{details.files.length ===
-          1
-            ? ''
-            : 's'} · pieces of {formatPieceSize(details.pieceLength)}
+          {details.files.length === 1
+            ? t('{size} · {n} file · pieces of {piece}', {
+                size: formatBytes(details.totalLength),
+                n: details.files.length,
+                piece: formatPieceSize(details.pieceLength),
+              })
+            : t('{size} · {n} files · pieces of {piece}', {
+                size: formatBytes(details.totalLength),
+                n: details.files.length,
+                piece: formatPieceSize(details.pieceLength),
+              })}
         </dd>
         {#if details.private !== null}
-          <dt>Private</dt>
-          <dd>{details.private ? 'Yes: peers only from its trackers' : 'No'}</dd>
+          <dt>{t('Private')}</dt>
+          <dd>{details.private ? t('Yes: peers only from its trackers') : t('No')}</dd>
         {/if}
       </dl>
       {#if files.videos.length > 0}
@@ -159,18 +167,22 @@
             <li><span class="name">{fileName(video.path)}</span> {formatBytes(video.length)}</li>
           {/each}
         </ol>
-        {#if files.moreVideos > 0}<p class="more">+{files.moreVideos} more</p>{/if}
+        {#if files.moreVideos > 0}<p class="more">{t('+{n} more', { n: files.moreVideos })}</p>{/if}
       {/if}
       {#if files.subtitles.length > 0}
         <p class="line">
-          Subtitles: {files.subtitles.map((s) => fileName(s.path)).join(', ')}
+          {t('Subtitles: {list}', {
+            list: files.subtitles.map((s) => fileName(s.path)).join(', '),
+          })}
         </p>
       {/if}
-      {#if files.others !== ''}<p class="line">Other files: {files.others}</p>{/if}
+      {#if files.others !== ''}<p class="line">
+          {t('Other files: {list}', { list: files.others })}
+        </p>{/if}
     {:else}
       <p class="line">
         <button type="button" class="link" disabled={loading} onclick={() => void load()}>
-          {loading ? 'Loading the file list…' : 'Load file list'}
+          {loading ? t('Loading the file list…') : t('Load file list')}
         </button>
         {#if loadError}<span class="error">{loadError}</span>{/if}
       </p>
@@ -178,25 +190,28 @@
   </section>
 
   <section>
-    <h3>Swarm</h3>
+    <h3>{t('Swarm')}</h3>
     <dl>
-      <dt>Peers</dt>
+      <dt>{t('Peers')}</dt>
       <dd>
-        {formatPeers(result.seeders, result.peers)} (seeders ↑, others ↓, as the indexers reported them
-        when searched)
+        {t('{peers} (seeders ↑, others ↓, as the indexers reported them when searched)', {
+          peers: formatPeers(result.seeders, result.peers),
+        })}
       </dd>
-      {#if health}<dt>Health</dt>
+      {#if health}<dt>{t('Health')}</dt>
         <dd>{health}</dd>{/if}
       {#if result.suspicious}
-        <dt>Warning</dt>
-        <dd>The indexer gave a placeholder seed count, as fake listings do</dd>
+        <dt>{t('Warning')}</dt>
+        <dd>{t('The indexer gave a placeholder seed count, as fake listings do')}</dd>
       {/if}
       {#if trackers}
-        <dt>Peers from</dt>
+        <dt>{t('Peers from')}</dt>
         <dd>
           {trackers.text}
           {#if trackers.needsDirect}
-            <span class="error">· needs Direct mode (the current network mode blocks UDP)</span>
+            <span class="error"
+              >{t('· needs Direct mode (the current network mode blocks UDP)')}</span
+            >
           {/if}
         </dd>
       {/if}
@@ -204,9 +219,9 @@
   </section>
 
   <section>
-    <h3>Source</h3>
+    <h3>{t('Source')}</h3>
     <dl>
-      <dt>Indexers</dt>
+      <dt>{t('Indexers')}</dt>
       <dd>
         {result.indexers.join(', ')}
         {#if result.detailsUrl}
@@ -218,7 +233,7 @@
               if (result.detailsUrl) {
                 void openLink(result.detailsUrl).catch(() => undefined);
               }
-            }}>Open the indexer's page</button
+            }}>{t("Open the indexer's page")}</button
           >
           {#if linkNote}
             <span class="note">{linkNote}</span>
@@ -226,15 +241,15 @@
         {/if}
       </dd>
       {#if formatPublished(result.published)}
-        <dt>Published</dt>
+        <dt>{t('Published')}</dt>
         <dd>{formatPublished(result.published)}</dd>
       {/if}
-      {#if result.category}<dt>Category</dt>
+      {#if result.category}<dt>{t('Category')}</dt>
         <dd>{result.category}</dd>{/if}
-      <dt>Release</dt>
+      <dt>{t('Release')}</dt>
       <dd class="wrap">{result.title}</dd>
       {#if result.infoHash}
-        <dt>Info hash</dt>
+        <dt>{t('Info hash')}</dt>
         <dd>
           <code>{result.infoHash}</code>
           <button
@@ -244,12 +259,12 @@
               if (result.infoHash) {
                 void copy('hash', result.infoHash);
               }
-            }}>{copied === 'hash' ? 'Copied' : 'Copy'}</button
+            }}>{copied === 'hash' ? t('Copied') : t('Copy')}</button
           >
         </dd>
       {/if}
       {#if result.magnet}
-        <dt>Magnet</dt>
+        <dt>{t('Magnet')}</dt>
         <dd>
           <button
             type="button"
@@ -258,17 +273,17 @@
               if (result.magnet) {
                 void copy('magnet', result.magnet);
               }
-            }}>{copied === 'magnet' ? 'Copied' : 'Copy magnet link'}</button
+            }}>{copied === 'magnet' ? t('Copied') : t('Copy magnet link')}</button
           >
         </dd>
       {/if}
-      {#if details?.createdBy}<dt>Made with</dt>
+      {#if details?.createdBy}<dt>{t('Made with')}</dt>
         <dd class="wrap">{details.createdBy}</dd>{/if}
       {#if details && formatDay(details.createdMs)}
-        <dt>Made on</dt>
+        <dt>{t('Made on')}</dt>
         <dd>{formatDay(details.createdMs)}</dd>
       {/if}
-      {#if details?.comment}<dt>Comment</dt>
+      {#if details?.comment}<dt>{t('Comment')}</dt>
         <dd class="wrap">{details.comment}</dd>{/if}
     </dl>
   </section>

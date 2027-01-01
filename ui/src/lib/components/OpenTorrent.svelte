@@ -8,6 +8,7 @@
   import type { TorrentSummary } from '../bindings/TorrentSummary';
   import { isPlayable, readTorrentFile } from '../files';
   import { formatBytes } from '../format';
+  import { t } from '../i18n.svelte';
   import { errorMessage } from '../ipc';
   import { looksLikeLink } from '../search';
 
@@ -40,7 +41,7 @@
       return;
     }
     if (!looksLikeLink(trimmed)) {
-      localError = 'Paste a magnet link, or an http(s) link to a .torrent file.';
+      localError = t('Paste a magnet link, or an http(s) link to a .torrent file.');
       return;
     }
     localError = null;
@@ -63,14 +64,14 @@
     }
   }
 
-  const videoCount = (t: TorrentSummary): number => t.files.filter(isPlayable).length;
+  const videoCount = (torrent: TorrentSummary): number => torrent.files.filter(isPlayable).length;
 </script>
 
 <section class="open" aria-labelledby="open-heading">
-  <h2 id="open-heading" tabindex="-1">Open a torrent</h2>
+  <h2 id="open-heading" tabindex="-1">{t('Open a torrent')}</h2>
 
   <form onsubmit={submit}>
-    <label class="sr-only" for="open-link">Magnet link or link to a .torrent file</label>
+    <label class="sr-only" for="open-link">{t('Magnet link or link to a .torrent file')}</label>
     <input
       id="open-link"
       bind:this={linkInput}
@@ -80,14 +81,14 @@
       autocomplete="off"
       spellcheck="false"
     />
-    <button type="submit" class="primary" disabled={busy || link.trim() === ''}>Open</button>
+    <button type="submit" class="primary" disabled={busy || link.trim() === ''}>{t('Open')}</button>
   </form>
 
   <div class="file">
     <button type="button" class="secondary" onclick={() => fileInput?.click()}>
-      Choose a .torrent file…
+      {t('Choose a .torrent file…')}
     </button>
-    <span class="hint">or drop one anywhere on this window</span>
+    <span class="hint">{t('or drop one anywhere on this window')}</span>
     <input
       bind:this={fileInput}
       type="file"
@@ -99,14 +100,14 @@
 
   <p class="status" aria-live="polite">
     {#if busy}
-      Fetching torrent details…
+      {t('Fetching torrent details…')}
     {:else if localError ?? error}
       <span role="alert">{localError ?? error}</span>
     {/if}
   </p>
 
   {#if torrents.length > 0}
-    <h3>Opened this session</h3>
+    <h3>{t('Opened this session')}</h3>
     <ul>
       {#each torrents as torrent (torrent.id)}
         <li>

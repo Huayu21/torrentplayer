@@ -2,6 +2,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { formatBytes } from '../../format';
+  import { t } from '../../i18n.svelte';
   import {
     cacheUsage,
     chooseDownloadDir,
@@ -81,8 +82,13 @@
       const outcome = await clearCache();
       clearMessage =
         outcome.downloadsRemoved === 0
-          ? 'No finished, unqueued downloads could be cleared.'
-          : `Cleared ${String(outcome.downloadsRemoved)} ${outcome.downloadsRemoved === 1 ? 'download' : 'downloads'} (${formatBytes(outcome.bytesFreed)}).`;
+          ? t('No finished, unqueued downloads could be cleared.')
+          : t(
+              outcome.downloadsRemoved === 1
+                ? 'Cleared {n} download ({size}).'
+                : 'Cleared {n} downloads ({size}).',
+              { n: outcome.downloadsRemoved, size: formatBytes(outcome.bytesFreed) },
+            );
       confirming = false;
       await refresh();
     } catch (reason: unknown) {
@@ -98,32 +104,34 @@
 </script>
 
 <section class="card" aria-labelledby="storage-title">
-  <h3 id="storage-title">Downloads &amp; storage</h3>
+  <h3 id="storage-title">{t('Downloads & storage')}</h3>
   <Field
     id="storage-dir"
-    label="Download folder"
+    label={t('Download folder')}
     path="storage.downloadDir"
-    help="Where TorrentPlayer saves videos, audio, and cached data. Click the location to select it. Existing downloads stay in the old folder."
+    help={t(
+      'Where TorrentPlayer saves videos, audio, and cached data. Click the location to select it. Existing downloads stay in the old folder.',
+    )}
     error={errors['storage.downloadDir'] ?? pickError ?? undefined}
   >
     <div class="folder">
       <CopyPath
         id="storage-dir"
         path={downloadDir}
-        label="Download folder"
+        label={t('Download folder')}
         describedBy="storage-dir-help"
         invalid={errors['storage.downloadDir'] !== undefined}
       />
       <div class="folder-actions">
         <button type="button" disabled={picking} onclick={() => void pickFolder()}>
-          {picking ? 'Choosing…' : 'Choose folder…'}
+          {picking ? t('Choosing…') : t('Choose folder…')}
         </button>
         {#if s.downloadDir !== null}
           <button
             type="button"
             onclick={() => {
               update('storage.downloadDir', null);
-            }}>Use default</button
+            }}>{t('Use default')}</button
           >
         {/if}
       </div>
@@ -132,14 +140,16 @@
   {#if downloadDir !== view.activeDownloadDir}
     <Field
       id="storage-active-dir"
-      label="Current download folder"
-      help="Downloads continue here until TorrentPlayer restarts. Click the location to select it."
+      label={t('Current download folder')}
+      help={t(
+        'Downloads continue here until TorrentPlayer restarts. Click the location to select it.',
+      )}
     >
       <div class="folder">
         <CopyPath
           id="storage-active-dir"
           path={view.activeDownloadDir}
-          label="Current download folder"
+          label={t('Current download folder')}
           describedBy="storage-active-dir-help"
         />
       </div>
@@ -147,9 +157,9 @@
   {/if}
   <Field
     id="storage-limit"
-    label="Cache size limit"
+    label={t('Cache size limit')}
     path="storage.cacheLimitGb"
-    help="The oldest downloaded data is removed to stay under the limit."
+    help={t('The oldest downloaded data is removed to stay under the limit.')}
     error={errors['storage.cacheLimitGb']}
   >
     <input
@@ -180,14 +190,14 @@
           update('storage.cacheLimitGb', unlimited ? null : lastLimit);
         }}
       />
-      Unlimited
+      {t('Unlimited')}
     </label>
   </Field>
   <Field
     id="storage-cleanup"
-    label="Clean up finished downloads"
+    label={t('Clean up finished downloads')}
     path="storage.cleanupAfterDays"
-    help="Remove downloaded data for videos and tracks you finished this long ago."
+    help={t('Remove downloaded data for videos and tracks you finished this long ago.')}
     error={errors['storage.cleanupAfterDays']}
   >
     <select
@@ -198,31 +208,33 @@
         update('storage.cleanupAfterDays', value === 'never' ? null : Number(value));
       }}
     >
-      <option value="never">Never</option>
+      <option value="never">{t('Never')}</option>
       {#each cleanupChoices as days (days)}
-        <option value={days}>After {days} days</option>
+        <option value={days}>{t('After {n} days', { n: days })}</option>
       {/each}
     </select>
   </Field>
   <Field
     id="storage-clear"
-    label="Cache"
-    help="Downloaded media and cached data. Clearing removes finished downloads and their saved files; playing and queued downloads are kept."
+    label={t('Cache')}
+    help={t(
+      'Downloaded media and cached data. Clearing removes finished downloads and their saved files; playing and queued downloads are kept.',
+    )}
   >
     <div class="cache">
       <span class="usage" aria-live="polite">
         {#if usageError}
           {usageError}
         {:else if usage}
-          {usage.complete ? '' : 'At least '}{formatBytes(usage.bytes)}{shownLimit === null
-            ? ' · Unlimited'
-            : ` of ${formatBytes(shownLimit)}`}
+          {usage.complete ? '' : t('At least ')}{formatBytes(usage.bytes)}{shownLimit === null
+            ? t(' · Unlimited')
+            : t(' of {size}', { size: formatBytes(shownLimit) })}
           · {usage.files}
-          {usage.files === 1 ? 'file' : 'files'}{usage.reclaimableBytes > 0
-            ? ` · ${formatBytes(usage.reclaimableBytes)} finished`
+          {usage.files === 1 ? t('file') : t('files')}{usage.reclaimableBytes > 0
+            ? t(' · {size} finished', { size: formatBytes(usage.reclaimableBytes) })
             : ''}
         {:else}
-          Measuring…
+          {t('Measuring…')}
         {/if}
       </span>
       {#if !confirming}
@@ -233,7 +245,7 @@
           onclick={() => {
             confirming = true;
             clearMessage = null;
-          }}>Clear now…</button
+          }}>{t('Clear now…')}</button
         >
       {/if}
     </div>
@@ -241,19 +253,25 @@
   {#if confirming}
     <div class="confirm" role="group" aria-labelledby="storage-confirm-text">
       <p id="storage-confirm-text">
-        Delete {usage ? formatBytes(usage.reclaimableBytes) : 'finished'} of finished downloads and their
-        saved media files that are no longer in the queue? Playing and queued downloads are kept.
+        {usage
+          ? t(
+              'Delete {size} of finished downloads and their saved media files that are no longer in the queue? Playing and queued downloads are kept.',
+              { size: formatBytes(usage.reclaimableBytes) },
+            )
+          : t(
+              'Delete the finished downloads and their saved media files that are no longer in the queue? Playing and queued downloads are kept.',
+            )}
       </p>
       <div class="actions">
         <button type="button" class="danger" disabled={clearing} onclick={() => void clear()}>
-          {clearing ? 'Clearing…' : 'Clear finished downloads'}
+          {clearing ? t('Clearing…') : t('Clear finished downloads')}
         </button>
         <button
           type="button"
           disabled={clearing}
           onclick={() => {
             confirming = false;
-          }}>Cancel</button
+          }}>{t('Cancel')}</button
         >
       </div>
     </div>

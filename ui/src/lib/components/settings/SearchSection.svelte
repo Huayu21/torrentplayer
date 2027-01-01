@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 <script lang="ts">
+  import { t } from '../../i18n.svelte';
   import type { Settings } from '../../ipc';
   import Field from './Field.svelte';
   import Toggle from './Toggle.svelte';
@@ -16,13 +17,13 @@
 </script>
 
 <section class="card" aria-labelledby="search-title">
-  <h3 id="search-title">Search</h3>
-  <h4>Sources</h4>
+  <h3 id="search-title">{t('Search')}</h3>
+  <h4>{t('Sources')}</h4>
   <Field
     id="search-emberglow"
-    label="Emberglow"
+    label={t('Emberglow')}
     path="search.sources.emberglow"
-    help="search.emberglow.tech, querying all of its indexers."
+    help={t('search.emberglow.tech, querying all of its indexers.')}
   >
     <Toggle
       id="search-emberglow"
@@ -35,9 +36,9 @@
   </Field>
   <Field
     id="search-ia"
-    label="Internet Archive"
+    label={t('Internet Archive')}
     path="search.sources.internetArchive"
-    help="Public-domain films, music, books on tape, and more."
+    help={t('Public-domain films, music, books on tape, and more.')}
   >
     <Toggle
       id="search-ia"
@@ -48,9 +49,9 @@
   </Field>
   <Field
     id="search-at"
-    label="Academic Torrents"
+    label={t('Academic Torrents')}
     path="search.sources.academicTorrents"
-    help="Research datasets and course videos."
+    help={t('Research datasets and course videos.')}
   >
     <Toggle
       id="search-at"
@@ -60,8 +61,8 @@
     />
   </Field>
 
-  <h4>Results</h4>
-  <Field id="search-adult" label="Hide adult results" path="search.hideAdult">
+  <h4>{t('Results')}</h4>
+  <Field id="search-adult" label={t('Hide adult results')} path="search.hideAdult">
     <Toggle
       id="search-adult"
       checked={s.hideAdult}
@@ -72,9 +73,9 @@
   </Field>
   <Field
     id="search-open"
-    label="Openly licensed only"
+    label={t('Openly licensed only')}
     path="search.openLicenseOnly"
-    help="Show only results with a known open license, such as Creative Commons."
+    help={t('Show only results with a known open license, such as Creative Commons.')}
   >
     <Toggle
       id="search-open"
@@ -87,9 +88,11 @@
   </Field>
   <Field
     id="search-preload"
-    label="Preload the best result"
+    label={t('Preload the best result')}
     path="search.preloadTopResult"
-    help="Starts loading the first minutes of the top result in the background so it plays at once. Nothing is uploaded unless you play it."
+    help={t(
+      'Starts loading the first minutes of the top result in the background so it plays at once. Nothing is uploaded unless you play it.',
+    )}
   >
     <Toggle
       id="search-preload"
@@ -102,7 +105,7 @@
   </Field>
   <Field
     id="search-count"
-    label="Results per search"
+    label={t('Results per search')}
     path="search.resultsPerSearch"
     error={errors['search.resultsPerSearch']}
   >

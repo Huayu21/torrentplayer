@@ -2,6 +2,7 @@
 <script lang="ts">
   import { formatEta } from '../downloads';
   import { formatPercent, formatRate } from '../format';
+  import { t } from '../i18n.svelte';
   import type { StatusInfo } from '../stats';
 
   let {
@@ -23,33 +24,39 @@
   // While stalled the buffer is not enough to play, whatever it holds.
   const ahead = $derived(
     stalled
-      ? 'Buffering'
+      ? t('Buffering')
       : bufferedSecs === null
         ? '—'
-        : `${Math.floor(Math.max(0, bufferedSecs)).toString()}s ahead`,
+        : t('{n}s ahead', { n: Math.floor(Math.max(0, bufferedSecs)) }),
   );
 </script>
 
 <div class="status">
-  <span title="Download and upload speed"
+  <span title={t('Download and upload speed')}
     >↓ {formatRate(downloadBps)} ↑ {formatRate(uploadBps)}</span
   >
   <span class="sep">·</span>
   <span
-    title={`${peersLive.toString()} connected · ${peersConnecting.toString()} connecting · ${peersSeen.toString()} seen`}
+    title={t('{live} connected · {connecting} connecting · {seen} seen', {
+      live: peersLive,
+      connecting: peersConnecting,
+      seen: peersSeen,
+    })}
   >
-    {peersLive} peer{peersLive === 1 ? '' : 's'}
+    {peersLive === 1 ? t('{n} peer', { n: peersLive }) : t('{n} peers', { n: peersLive })}
   </span>
   <span class="sep">·</span>
-  <span title="Media buffered ahead of the playhead">
+  <span title={t('Media buffered ahead of the playhead')}>
     <span class={`health ${health}`} aria-hidden="true"></span>
     {ahead}
   </span>
   <span class="sep">·</span>
-  <span title="Share of this file downloaded">{formatPercent(fileDownloaded, fileLength)}</span>
+  <span title={t('Share of this file downloaded')}>{formatPercent(fileDownloaded, fileLength)}</span
+  >
   {#if !complete && left !== null}
     <span class="sep">·</span>
-    <span title="Time to download the rest of this file">{left} left</span>
+    <span title={t('Time to download the rest of this file')}>{t('{eta} left', { eta: left })}</span
+    >
   {/if}
 </div>
 

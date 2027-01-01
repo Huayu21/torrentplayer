@@ -6,6 +6,7 @@
    */
   import { onMount } from 'svelte';
   import { describeRates, type LinkUse } from '../downloads';
+  import { t } from '../i18n.svelte';
   import { linkUse } from '../ipc';
   import { pollWhileVisible } from '../poll';
 
@@ -36,7 +37,7 @@
   <span
     class="rates"
     class:idle={link.usedBps === 0 && link.uploadBps === 0}
-    title="Total download and upload speed of all torrents"
+    title={t('Total download and upload speed of all torrents')}
   >
     {describeRates(link)}
   </span>

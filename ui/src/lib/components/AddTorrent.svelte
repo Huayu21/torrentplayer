@@ -21,12 +21,14 @@
     type SearchResultDto,
   } from '../ipc';
   import { readTorrentFile } from '../files';
+  import { t } from '../i18n.svelte';
   import {
     DEFAULT_FILTERS,
     applyFilters,
     bestPickHidden,
     categoryChoices,
     categoryIds,
+    categoryLabel,
     facets,
     type SearchFilters,
   } from '../filters';
@@ -500,22 +502,22 @@
   }
 </script>
 
-<section class="add" class:has-results={hasResults} aria-label="Search">
+<section class="add" class:has-results={hasResults} aria-label={t('Search')}>
   <h1>TorrentPlayer</h1>
-  <p class="tagline">Stream at the speed of the swarm.</p>
+  <p class="tagline">{t('Stream at the speed of the swarm.')}</p>
 
   <form onsubmit={submit} role="search">
     <select
       class="category"
       class:set={filters.category !== null}
       bind:value={filters.category}
-      aria-label="Category"
-      title="Search in one category"
+      aria-label={t('Category')}
+      title={t('Search in one category')}
     >
-      <option value={null}>All categories</option>
+      <option value={null}>{t('All categories')}</option>
       {#each categories as choice (choice.value)}
         <option value={choice.value}>
-          {choice.value}{all.length > 0 ? ` (${String(choice.count)})` : ''}
+          {categoryLabel(choice.value)}{all.length > 0 ? ` (${String(choice.count)})` : ''}
         </option>
       {/each}
     </select>
@@ -523,14 +525,14 @@
       bind:this={queryInput}
       type="text"
       bind:value={link}
-      placeholder="Search, or paste a magnet / .torrent link"
-      aria-label="Search, or paste a magnet or torrent link"
+      placeholder={t('Search, or paste a magnet / .torrent link')}
+      aria-label={t('Search, or paste a magnet or torrent link')}
       autocomplete="off"
       spellcheck="false"
       list={recent.length > 0 ? 'recent-searches' : undefined}
     />
     <button type="submit" disabled={busy || link.trim().length === 0}>
-      {looksLikeLink(link) ? 'Open' : 'Search'}
+      {looksLikeLink(link) ? t('Open') : t('Search')}
     </button>
     <datalist id="recent-searches">
       {#each recent as query (query)}
@@ -542,13 +544,13 @@
   {#if !hasResults}
     <div class="or">
       <button type="button" class="secondary" onclick={() => fileInput?.click()}>
-        Open .torrent file
+        {t('Open .torrent file')}
       </button>
-      <span class="hint">or drop one anywhere on this window</span>
+      <span class="hint">{t('or drop one anywhere on this window')}</span>
     </div>
     {#if recent.length > 0}
-      <div class="recent" role="group" aria-label="Recent searches">
-        <span class="hint">Recent:</span>
+      <div class="recent" role="group" aria-label={t('Recent searches')}>
+        <span class="hint">{t('Recent:')}</span>
         {#each recent as query (query)}
           <button
             type="button"
@@ -572,15 +574,15 @@
   <p class="status" aria-live="polite">
     {#if searching}
       <!-- How many sources are left is shown with the results, out of this live region. -->
-      Searching public indexers…
-      <button type="button" class="link" onclick={stop}>Stop</button>
+      {t('Searching public indexers…')}
+      <button type="button" class="link" onclick={stop}>{t('Stop')}</button>
     {:else if localError ?? error ?? active?.error}
       <span role="alert">{localError ?? error ?? active?.error}</span>
     {:else if busy}
-      Fetching torrent details…
+      {t('Fetching torrent details…')}
     {:else if active?.response}
-      {#if active.stopped}Search stopped ·{/if}
-      <button type="button" class="link" onclick={clearSearch}>Clear results</button>
+      {#if active.stopped}{t('Search stopped ·')}{/if}
+      <button type="button" class="link" onclick={clearSearch}>{t('Clear results')}</button>
     {/if}
   </p>
 
@@ -614,13 +616,13 @@
     />
   {:else if shownResponse}
     <p class="none">
-      None of the {all.length} results match these filters.
+      {t('None of the {n} results match these filters.', { n: all.length })}
       <button
         type="button"
         class="link"
         onclick={() => {
           filters = { ...DEFAULT_FILTERS, sort: filters.sort };
-        }}>Reset filters</button
+        }}>{t('Reset filters')}</button
       >
     </p>
   {/if}
