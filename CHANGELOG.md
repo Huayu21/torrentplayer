@@ -7,10 +7,19 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.4] - 2027-01-02
+
 ### Added
 
 - Simplified Chinese interface and backend messages: the app starts in Chinese in the browser and
   can be switched to English in Settings → About.
+
+### Changed
+
+- Updated librqbit to 9.1.0; the vendored librqbit-dht and librqbit-tracker-comms copies are
+  rebased onto 9.1.0 with their TorrentPlayer changes kept.
+- Updated dependencies that had security advisories or yanked releases: cookie, curve25519-dalek,
+  serde_json, url, zbus, zvariant, serde, async-executor, field-offset and pin-project-lite.
 
 ## [0.3.3] - 2026-10-28
 
@@ -764,7 +773,8 @@ The first public preview: stream any torrent, video or audio, and skip to any mo
   never unmuted. It now mutes only when the autoplay policy refuses sound, then shows a "click
   to unmute" button. Interruptions are retried with the sound unchanged.
 
-[Unreleased]: https://github.com/torrentplayer/torrentplayer/compare/v0.3.3...HEAD
+[Unreleased]: https://github.com/Huayu21/torrentplayer/compare/v0.3.4...HEAD
+[0.3.4]: https://github.com/Huayu21/torrentplayer/releases/tag/v0.3.4
 [0.3.3]: https://github.com/torrentplayer/torrentplayer/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/torrentplayer/torrentplayer/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/torrentplayer/torrentplayer/compare/v0.3.0...v0.3.1

@@ -231,8 +231,8 @@ the playback library is a user-only local SQLite database and is never sent anyw
 
 ## Get TorrentPlayer
 
-TorrentPlayer is an early preview. The latest version is **0.3.2**; see the
-[release notes](https://github.com/torrentplayer/torrentplayer/releases/tag/v0.3.2) for what changed. You can:
+TorrentPlayer is an early preview. The latest version is **0.3.4**; see the
+[release notes](https://github.com/Huayu21/torrentplayer/releases/tag/v0.3.4) for what changed. You can:
 
 - **Download a release** from the [Releases](https://github.com/torrentplayer/torrentplayer/releases)
   page: installers for Windows, macOS, and Linux with SHA-256 checksums, an SBOM, and build
