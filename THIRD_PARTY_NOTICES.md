@@ -27,7 +27,7 @@ added here then.
 
 ### Number of crates per license
 
-- MIT License: 588
+- MIT License: 587
 - Apache License 2.0: 23
 - ISC License: 21
 - Unicode License v3: 19
@@ -302,8 +302,8 @@ Used by:
 
 Used by:
 
-- [librqbit-dht 9.0.1](https://github.com/ikatson/rqbit)
-- [librqbit-tracker-comms 9.0.1](https://github.com/ikatson/rqbit)
+- [librqbit-dht 9.1.0](https://github.com/ikatson/rqbit)
+- [librqbit-tracker-comms 9.1.0](https://github.com/ikatson/rqbit)
 
 ```text
 
@@ -1660,17 +1660,17 @@ Apache License
 Used by:
 
 - [aws-lc-sys 0.46.0](https://github.com/aws/aws-lc-rs)
-- [librqbit-bencode 9.0.1](https://github.com/ikatson/rqbit)
-- [librqbit-buffers 9.0.1](https://crates.io/crates/librqbit-buffers)
-- [librqbit-clone-to-owned 9.0.1](https://crates.io/crates/librqbit-clone-to-owned)
-- [librqbit-core 9.0.1](https://github.com/ikatson/rqbit)
+- [librqbit-bencode 9.1.0](https://github.com/ikatson/rqbit)
+- [librqbit-buffers 9.1.0](https://crates.io/crates/librqbit-buffers)
+- [librqbit-clone-to-owned 9.1.0](https://crates.io/crates/librqbit-clone-to-owned)
+- [librqbit-core 9.1.0](https://github.com/ikatson/rqbit)
 - [librqbit-dualstack-sockets 0.7.0](https://github.com/ikatson/librqbit-dualstack-sockets)
-- [librqbit-lsd 9.0.1](https://github.com/ikatson/rqbit)
-- [librqbit-peer-protocol 9.0.1](https://github.com/ikatson/rqbit)
-- [librqbit-sha1-wrapper 9.0.1](https://github.com/ikatson/rqbit)
-- [librqbit-upnp 9.0.1](https://github.com/ikatson/rqbit)
+- [librqbit-lsd 9.1.0](https://github.com/ikatson/rqbit)
+- [librqbit-peer-protocol 9.1.0](https://github.com/ikatson/rqbit)
+- [librqbit-sha1-wrapper 9.1.0](https://github.com/ikatson/rqbit)
+- [librqbit-upnp 9.1.0](https://github.com/ikatson/rqbit)
 - [librqbit-utp 0.7.0](https://github.com/ikatson/librqbit-utp)
-- [librqbit 9.0.1](https://github.com/ikatson/rqbit)
+- [librqbit 9.1.0](https://github.com/ikatson/rqbit)
 - [ryu 1.0.23](https://github.com/dtolnay/ryu)
 - [sync_wrapper 1.0.2](https://github.com/Actyx/sync_wrapper)
 
@@ -2022,7 +2022,7 @@ Used by:
 - [alloc-stdlib 0.3.0](https://github.com/dropbox/rust-alloc-no-stdlib)
 - [aws-lc-sys 0.46.0](https://github.com/aws/aws-lc-rs)
 - [boringtun 0.7.1](https://github.com/cloudflare/boringtun)
-- [curve25519-dalek 4.1.3](https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek)
+- [curve25519-dalek 4.1.4](https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek)
 
 ```text
 Copyright (c) <year> <owner>. 
@@ -3171,7 +3171,7 @@ SOFTWARE.
 
 Used by:
 
-- [form_urlencoded 1.2.2](https://github.com/servo/rust-url)
+- [form_urlencoded 1.2.3](https://github.com/servo/rust-url)
 
 ```text
 Copyright (c) 2013-2016 The rust-url developers
@@ -3208,7 +3208,7 @@ Used by:
 
 - [idna 1.1.0](https://github.com/servo/rust-url/)
 - [percent-encoding 2.3.2](https://github.com/servo/rust-url/)
-- [url 2.5.8](https://github.com/servo/rust-url)
+- [url 2.5.9](https://github.com/servo/rust-url)
 
 ```text
 Copyright (c) 2013-2025 The rust-url developers
@@ -3513,8 +3513,8 @@ DEALINGS IN THE SOFTWARE.
 
 Used by:
 
-- [libsqlite3-sys 0.38.2](https://github.com/rusqlite/rusqlite)
-- [rusqlite 0.40.2](https://github.com/rusqlite/rusqlite)
+- [libsqlite3-sys 0.39.1](https://github.com/rusqlite/rusqlite)
+- [rusqlite 0.41.1](https://github.com/rusqlite/rusqlite)
 
 ```text
 Copyright (c) 2014 The rusqlite developers
@@ -3991,7 +3991,6 @@ SOFTWARE.
 
 Used by:
 
-- [png 0.17.16](https://github.com/image-rs/image-png)
 - [png 0.18.1](https://github.com/image-rs/image-png)
 
 ```text
@@ -5201,7 +5200,7 @@ DEALINGS IN THE SOFTWARE.
 
 Used by:
 
-- [cookie 0.18.2](https://github.com/SergioBenitez/cookie-rs)
+- [cookie 0.18.4](https://github.com/SergioBenitez/cookie-rs)
 
 ```text
 Copyright (c) 2017 Sergio Benitez
@@ -7452,10 +7451,10 @@ SOFTWARE.
 
 Used by:
 
-- [zbus 5.19.0](https://github.com/z-galaxy/zbus/)
-- [zbus_macros 5.19.0](https://github.com/z-galaxy/zbus/)
+- [zbus 5.19.3](https://github.com/z-galaxy/zbus/)
+- [zbus_macros 5.19.3](https://github.com/z-galaxy/zbus/)
 - [zbus_names 4.3.5](https://github.com/z-galaxy/zbus/)
-- [zvariant 5.15.1](https://github.com/z-galaxy/zbus/)
+- [zvariant 5.15.3](https://github.com/z-galaxy/zbus/)
 - [zvariant_derive 5.15.1](https://github.com/z-galaxy/zbus/)
 
 ```text
@@ -7995,7 +7994,7 @@ DEALINGS IN THE SOFTWARE.
 
 Used by:
 
-- [field-offset 0.3.6](https://github.com/Diggsey/rust-field-offset)
+- [field-offset 0.3.8](https://github.com/Diggsey/rust-field-offset)
 
 ```text
 MIT License
@@ -8057,13 +8056,13 @@ SOFTWARE.
 
 Used by:
 
-- [tauri-build 2.7.3](https://github.com/tauri-apps/tauri)
-- [tauri-codegen 2.7.3](https://github.com/tauri-apps/tauri)
-- [tauri-macros 2.7.3](https://github.com/tauri-apps/tauri)
-- [tauri-runtime-wry 2.12.2](https://github.com/tauri-apps/tauri)
+- [tauri-build 2.7.4](https://github.com/tauri-apps/tauri)
+- [tauri-codegen 2.7.4](https://github.com/tauri-apps/tauri)
+- [tauri-macros 2.7.4](https://github.com/tauri-apps/tauri)
+- [tauri-runtime-wry 2.12.3](https://github.com/tauri-apps/tauri)
 - [tauri-runtime 2.12.2](https://github.com/tauri-apps/tauri)
 - [tauri-utils 2.10.2](https://github.com/tauri-apps/tauri)
-- [tauri 2.12.4](https://github.com/tauri-apps/tauri)
+- [tauri 2.12.5](https://github.com/tauri-apps/tauri)
 
 ```text
 MIT License
@@ -8282,7 +8281,7 @@ SOFTWARE.
 
 Used by:
 
-- [ico 0.5.0](https://github.com/mdsteele/rust-ico)
+- [ico 0.6.0](https://github.com/mdsteele/rust-ico)
 
 ```text
 MIT License
@@ -9496,7 +9495,7 @@ Used by:
 
 - [tokio-stream 0.1.19](https://github.com/tokio-rs/tokio)
 - [tokio-util 0.7.20](https://github.com/tokio-rs/tokio)
-- [tokio 1.53.3](https://github.com/tokio-rs/tokio)
+- [tokio 1.54.1](https://github.com/tokio-rs/tokio)
 
 ```text
 MIT License
@@ -9756,7 +9755,7 @@ Used by:
 - [adler2 2.0.1](https://github.com/oyvindln/adler2)
 - [anyhow 1.0.104](https://github.com/dtolnay/anyhow)
 - [async-channel 2.5.0](https://github.com/smol-rs/async-channel)
-- [async-executor 1.14.0](https://github.com/smol-rs/async-executor)
+- [async-executor 1.14.1](https://github.com/smol-rs/async-executor)
 - [async-io 2.6.0](https://github.com/smol-rs/async-io)
 - [async-lock 3.4.2](https://github.com/smol-rs/async-lock)
 - [async-process 2.5.0](https://github.com/smol-rs/async-process)
@@ -9788,7 +9787,7 @@ Used by:
 - [once_cell 1.21.4](https://github.com/matklad/once_cell)
 - [ordered-stream 0.2.0](https://github.com/danieldg/ordered-stream)
 - [parking 2.2.1](https://github.com/smol-rs/parking)
-- [pin-project-lite 0.2.17](https://github.com/taiki-e/pin-project-lite)
+- [pin-project-lite 0.2.19](https://github.com/taiki-e/pin-project-lite)
 - [piper 0.2.5](https://github.com/smol-rs/piper)
 - [polling 3.11.0](https://github.com/smol-rs/polling)
 - [portable-atomic 1.15.0](https://github.com/taiki-e/portable-atomic)
@@ -9801,12 +9800,12 @@ Used by:
 - [rustversion 1.0.23](https://github.com/dtolnay/rustversion)
 - [semver 1.0.28](https://github.com/dtolnay/semver)
 - [serde-untagged 0.1.9](https://github.com/dtolnay/serde-untagged)
-- [serde 1.0.229](https://github.com/serde-rs/serde)
-- [serde_core 1.0.229](https://github.com/serde-rs/serde)
-- [serde_derive 1.0.229](https://github.com/serde-rs/serde)
+- [serde 1.0.230](https://github.com/serde-rs/serde)
+- [serde_core 1.0.230](https://github.com/serde-rs/serde)
+- [serde_derive 1.0.230](https://github.com/serde-rs/serde)
 - [serde_derive_internals 0.29.1](https://github.com/serde-rs/serde)
 - [serde_html_form 0.2.8](https://github.com/jplatte/serde_html_form)
-- [serde_json 1.0.154](https://github.com/serde-rs/json)
+- [serde_json 1.0.158](https://github.com/serde-rs/json)
 - [serde_path_to_error 0.1.20](https://github.com/dtolnay/path-to-error)
 - [serde_repr 0.1.21](https://github.com/dtolnay/serde-repr)
 - [servo_arc 0.4.3](https://github.com/servo/stylo)
@@ -9828,7 +9827,7 @@ Used by:
 - [x11-dl 2.21.0](https://github.com/AltF02/x11-rs.git)
 - [x11 2.21.0](https://github.com/AltF02/x11-rs.git)
 - [zmij 1.0.23](https://github.com/dtolnay/zmij)
-- [zvariant_utils 4.2.0](https://github.com/z-galaxy/zbus/)
+- [zvariant_utils 4.2.2](https://github.com/z-galaxy/zbus/)
 
 ```text
 Permission is hereby granted, free of charge, to any
