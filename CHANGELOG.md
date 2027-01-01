@@ -7,6 +7,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Simplified Chinese interface and backend messages: the app starts in Chinese in the browser and
+  can be switched to English in Settings → About.
+
 ## [0.3.3] - 2026-10-28
 
 ### Fixed
