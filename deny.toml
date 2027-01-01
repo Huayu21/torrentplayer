@@ -24,6 +24,10 @@ ignore = [
   { id = "RUSTSEC-2026-0370", reason = "merged into zbus 6; via keyring's Linux store" },
   { id = "RUSTSEC-2026-0371", reason = "merged into zbus 6; via keyring's Linux store" },
   { id = "RUSTSEC-2026-0372", reason = "merged into zbus 6; via keyring's Linux store" },
+  # chrono is unmaintained (all versions; no safe upgrade). librqbit-dht uses it only for the
+  # timestamps of stored peer entries (peer_store.rs), never to parse untrusted dates. Remove
+  # when librqbit-dht drops chrono in favour of time or jiff.
+  { id = "RUSTSEC-2026-0543", reason = "unmaintained only; librqbit-dht timestamps stored peers" },
 ]
 
 [licenses]

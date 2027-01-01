@@ -1,0 +1,63 @@
+name: Lock refresh
+
+# Temporary workflow used to regenerate Cargo.lock files and THIRD_PARTY_NOTICES.md on GitHub's
+# runners; the result is uploaded as an artifact and committed by the maintainer.
+
+on:
+  workflow_dispatch:
+    inputs:
+      update:
+        description: Space-separated packages passed to `cargo update -p`
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    name: Refresh lock files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust toolchain
+        shell: bash
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: Update workspace Cargo.lock
+        shell: bash
+        env:
+          PACKAGES: ${{ inputs.update }}
+        run: |
+          for p in $PACKAGES; do
+            echo "::group::cargo update -p $p"
+            cargo update -p "$p" || echo "cargo update -p $p failed"
+            echo "::endgroup::"
+          done
+          cargo metadata --format-version 1 > /dev/null
+      - name: Refresh vendored crate lock files
+        shell: bash
+        run: |
+          for crate in librqbit-dht librqbit-tracker-comms; do
+            cp Cargo.lock "vendor/$crate/Cargo.lock"
+            (cd "vendor/$crate" && cargo metadata --format-version 1 > /dev/null)
+          done
+      - uses: taiki-e/install-action@682ce6c3c696a4cd5168a05f98e51aa02b877941 # v2.89.1
+        with:
+          tool: cargo-about@0.9.2
+      - name: Regenerate THIRD_PARTY_NOTICES.md
+        run: cargo about generate --workspace --locked -c .cargo/about.toml .cargo/about.hbs -o THIRD_PARTY_NOTICES.md
+      - name: Summary
+        run: git diff --stat
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: refreshed
+          path: |
+            Cargo.lock
+            vendor/librqbit-dht/Cargo.lock
+            vendor/librqbit-tracker-comms/Cargo.lock
+            THIRD_PARTY_NOTICES.md
+          if-no-files-found: error
+          retention-days: 3
